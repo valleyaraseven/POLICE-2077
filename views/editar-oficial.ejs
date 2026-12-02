@@ -1,0 +1,680 @@
+<% const supportedPreviewAccept = '.pdf,.jpg,.jpeg,.png,.gif,.webp,.bmp,.avif,.mp3,.m4a,.aac,.wav,.flac,.ogg,.oga,.webm,.mp4,.m4v,.ogv,.avi,.mkv,.mpeg,.mpg,.3gp,.mov,application/pdf,image/jpeg,image/png,image/gif,image/webp,image/bmp,image/avif,audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/flac,audio/ogg,audio/webm,video/mp4,video/webm,video/ogg,video/x-msvideo,video/x-matroska,video/mpeg,video/3gpp,video/quicktime'; %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261202">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/stylesheets/style.clean.css?v=register">
+  <link rel="stylesheet" href="/stylesheets/register.css?v=12">
+  <link rel="stylesheet" href="/stylesheets/document-expiry.css">
+  <link rel="stylesheet" href="/stylesheets/document-preview.css?v=2">
+  <link rel="stylesheet" href="/stylesheets/ai-assistant.css?v=2">
+</head>
+<body class="<%= readonlyMode ? 'readonly-view' : '' %>">
+  <header class="register-header">
+    <a class="register-brand" href="/dashboard" aria-label="Volver al dashboard">
+      <span class="brand-mark"><img src="/images/police.png" alt="Escudo institucional"></span>
+      <span><strong>Sistema institucional</strong><small>Edición de oficial</small></span>
+    </a>
+    <a class="back-link" href="/administrar">← Volver a administración</a>
+  </header>
+
+  <main class="register-page">
+    <section class="register-heading">
+      <div>
+        <span class="section-kicker">Expediente</span>
+        <h1><%= readonlyMode ? 'Ver oficial' : 'Editar oficial' %></h1>
+        <p><%= readonlyMode ? 'Consulta la información del funcionario por módulos.' : 'Actualiza la información del funcionario por módulos.' %></p>
+      </div>
+      <div class="register-heading-actions">
+        <div class="registration-progress" data-registration-progress role="group" aria-label="Progreso del registro">
+          <div class="registration-progress-heading">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3.75h7.5L19 8.25v12A.75.75 0 0 1 18.25 21h-11a.75.75 0 0 1-.75-.75v-16a.5.5 0 0 1 .5-.5Z"/><path d="M14 4v5h5M9 13h6M9 17h6"/></svg>
+            <span>Progreso</span>
+            <strong data-registration-progress-value>0%</strong>
+            <button type="button" class="module-assistant-toggle" data-module-assistant-toggle aria-label="Ver módulos y campos pendientes" aria-expanded="false" aria-controls="module-assistant-panel" title="Ver módulos y campos pendientes">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.8 9a2.3 2.3 0 1 1 3.8 1.7c-1.1.9-1.6 1.2-1.6 2.8M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="registration-progress-track" role="progressbar" aria-label="Datos del registro completados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span data-registration-progress-bar></span>
+          </div>
+          <div class="module-assistant-panel" id="module-assistant-panel" data-module-assistant-panel hidden></div>
+        </div>
+        <button type="button" class="tour-guide-button" data-open-guide aria-label="Guía de edición" title="Guía de edición"><img src="/images/guide.svg" alt="" aria-hidden="true"></button>
+        <% if (readonlyMode) { %>
+          <button class="readonly-edit-button" type="button" data-enable-editing>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 20h4l11-11a2.12 2.12 0 0 0-3-3L5 17v3Zm10-12 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Editar datos
+          </button>
+        <% } %>
+        <div class="draft-status"><span></span> <%= readonlyMode ? 'Modo lectura' : 'Editando registro' %></div>
+      </div>
+    </section>
+<% if (typeof saved !== 'undefined' && saved) { %><div class="save-message" role="status">Cambios guardados correctamente.</div><% } %>
+<% const moduleLabels = { personal: 'Datos personales', profesional: 'Datos profesionales', academico: 'Datos académicos', vulnerable: 'Condición vulnerable', medica: 'Condición médica', emergencia: 'Contacto de emergencia' }; %>
+<% if (moduleSaved) { %><div class="save-message" role="status">Guardado con éxito: <%= moduleLabels[moduleSaved] %>. Continúa con <%= moduleLabels[activeModule] %>.</div><% } %>
+<% if (error) { %><div class="form-notice form-notice-error" role="alert"><strong>No se pudieron guardar los cambios.</strong><span><%= error %></span></div><% } %>
+<div class="form-notice form-notice-info" role="note"><strong>Revisa la información antes de guardar</strong><span>Completa los campos marcados con asterisco (*) y revisa los datos.</span></div>
+<% const phonePrefixes = ['0412', '0422', '0414', '0424', '0416', '0426']; const fixedAreaCodes = ['0212', '0241', '0243', '0244', '0245', '0246', '0247', '0248', '0249', '0251', '0252', '0253', '0254', '0255', '0256', '0257', '0258', '0259', '0261', '0262', '0263', '0264', '0265', '0266', '0267', '0268', '0271', '0272', '0273', '0274', '0275', '0276', '0277', '0278', '0281', '0282', '0283', '0284', '0285', '0286', '0287', '0288', '0289']; const phoneDigits = String(oficial.telefono_movil || '').replace(/\D/g, ''); const phoneOperator = phonePrefixes.find((prefix) => phoneDigits.startsWith(prefix)) || ''; const phoneSubscriber = phoneOperator ? phoneDigits.slice(4) : phoneDigits; const fixedDigits = String(oficial.telefono_fijo || '').replace(/\D/g, ''); const fixedAreaCode = fixedAreaCodes.find((code) => fixedDigits.startsWith(code)) || ''; const fixedSubscriber = fixedAreaCode ? fixedDigits.slice(4) : fixedDigits; const emergencyDigits = String(emergencia.telefono || '').replace(/\D/g, ''); const emergencyOperator = phonePrefixes.find((prefix) => emergencyDigits.startsWith(prefix)) || ''; const emergencySubscriber = emergencyOperator ? emergencyDigits.slice(4) : emergencyDigits; const hasTattoos = Boolean(oficial.tatuajes && !['NO', 'NINGUNO', 'N/A'].includes(String(oficial.tatuajes).toLocaleUpperCase('es'))); const hasScars = Boolean(oficial.cicatriz && !['NO', 'NINGUNA', 'N/A'].includes(String(oficial.cicatriz).toLocaleUpperCase('es'))); const hasPreviousInstitution = String(oficial.proviene_otra_institucion || '').toLocaleUpperCase('es') === 'SI' || Boolean(oficial.institucion_anterior || oficial.antecedentes_institucion); %>
+<% const academicLevelValue = String(oficial.nivel_academico || '').trim().toLocaleUpperCase('es'); const hasLegacyAcademicDetails = Boolean(oficial.grado_academico || oficial.lugar_estudio || oficial.especialidades || oficial.estatus_estudio || oficial.segunda_carrera || oficial.centro_formacion || oficial.titulo_formacion || oficial.institucion || oficial.fecha_ingreso_academico || oficial.fecha_egreso_academico || oficial.titulo_formacion_archivo); const hasBachiller = academicLevelValue.includes('BACHILLER'); const hasHigherEducation = Boolean((academicLevelValue && !hasBachiller) || (!academicLevelValue && hasLegacyAcademicDetails)); const hasSecondCareer = Boolean(oficial.segunda_carrera); %>
+<div class="registration-layout">
+  <nav class="module-tabs" aria-label="Módulos del expediente">
+    <button class="module-tab active" type="button" data-module="personal"><span class="module-number">01</span><strong>Datos personales</strong></button>
+    <button class="module-tab" type="button" data-module="profesional"><span class="module-number">02</span><strong>Datos profesionales</strong></button>
+    <button class="module-tab" type="button" data-module="academico"><span class="module-number">03</span><strong>Datos académicos</strong></button>
+    <button class="module-tab" type="button" data-module="vulnerable"><span class="module-number">04</span><strong>Condición vulnerable</strong></button>
+    <button class="module-tab" type="button" data-module="medica"><span class="module-number">05</span><strong>Condición médica</strong></button>
+    <button class="module-tab" type="button" data-module="emergencia"><span class="module-number">06</span><strong>Contacto emergencia</strong></button>
+    <button class="module-tab" type="button" data-module="documentos" data-module-complete="<%= documentos && documentos.length ? 'true' : 'false' %>"><span class="module-number">07</span><strong>Documentos oficiales</strong></button>
+  </nav>
+<div class="registration-content">
+<form class="registration-form" method="post" enctype="multipart/form-data" data-official-form data-official-id="<%= oficial.id %>" data-readonly-mode="<%= readonlyMode ? 'true' : 'false' %>" data-initial-module="<%= activeModule || 'personal' %>">
+  <% if (error) { %><div class="form-notice form-notice-error" role="alert"><strong>No se pudieron guardar los cambios.</strong><span><%= error %></span></div><% } %>
+  <div class="form-notice form-notice-info" role="note"><strong>Antes de guardar</strong><span>Revisa los datos del módulo antes de continuar.</span></div>
+  <section class="form-module active" data-module="personal">
+    <div class="form-title"><span>01</span><div><h2>Datos personales</h2><p>Información básica y características del funcionario.</p></div></div>
+    <div class="form-grid">
+      <h3 class="form-topic-title">Identificación</h3>
+      <label>Cédula<input name="cedula" value="<%= oficial.cedula || '' %>" inputmode="numeric" maxlength="10" required></label>
+      <label>Apellidos completos<input name="apellidos" value="<%= oficial.apellidos || '' %>" placeholder="1.º y 2.º apellido" maxlength="120" autocomplete="family-name" data-letters-only required></label>
+      <label>Nombres completos<input name="nombres" value="<%= oficial.nombres || '' %>" placeholder="1.º y 2.º nombre" maxlength="120" autocomplete="given-name" data-letters-only required></label>
+      <label>Código del Carnet de la Patria<input name="carnet_patria_codigo" value="<%= oficial.carnet_patria_codigo || '' %>" data-digits-only inputmode="numeric"></label>
+      <label>Serial del Carnet de la Patria<input name="carnet_patria_serial" value="<%= oficial.carnet_patria_serial || oficial.carnet_patria || '' %>" data-digits-only inputmode="numeric"></label>
+      <label>Foto del frente del Carnet (JPG o PNG)
+        <% if (oficial.carnet_patria_frente_archivo) { %><span>Archivo actual: <a href="/expedientes/<%= oficial.id %>/carnet-patria/frente" data-document-preview data-preview-type="<%= oficial.carnet_patria_frente_tipo || 'image/jpeg' %>"><%= oficial.carnet_patria_frente_nombre || 'Ver foto actual' %></a>.</span><% } %>
+        <input name="carnet_patria_frente" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+      </label>
+      <label>Foto del reverso del Carnet (JPG o PNG)
+        <% if (oficial.carnet_patria_reverso_archivo) { %><span>Archivo actual: <a href="/expedientes/<%= oficial.id %>/carnet-patria/reverso" data-document-preview data-preview-type="<%= oficial.carnet_patria_reverso_tipo || 'image/jpeg' %>"><%= oficial.carnet_patria_reverso_nombre || 'Ver foto actual' %></a>.</span><% } %>
+        <input name="carnet_patria_reverso" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+      </label>
+      <h3 class="form-topic-title">Tallas de uniforme</h3>
+      <label>¿Sistema de talla de zapato?
+        <select name="talla_zapato_sistema">
+          <option value="">Seleccionar sistema</option>
+          <option value="EU" <%= oficial.talla_zapato_sistema === 'EU' ? 'selected' : '' %>>EU</option>
+          <option value="EEUU" <%= oficial.talla_zapato_sistema === 'EEUU' ? 'selected' : '' %>>EEUU</option>
+        </select>
+      </label>
+      <label>Talla de zapato (numérica)
+        <input name="talla_zapato" type="number" min="0.5" step="any" inputmode="decimal" placeholder="Ej.: 40 o 9" value="<%= oficial.talla_zapato || '' %>">
+      </label>
+      <% const shirtSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL']; const currentShirtSize = String(oficial.talla_camisa || '').trim().toLocaleUpperCase('es'); %>
+      <label>Talla de camisa
+        <select name="talla_camisa">
+          <option value="">Seleccionar talla</option>
+          <% if (currentShirtSize && !shirtSizes.includes(currentShirtSize)) { %><option value="<%= currentShirtSize %>" selected><%= currentShirtSize %> (valor anterior)</option><% } %>
+          <% shirtSizes.forEach((size) => { %><option value="<%= size %>" <%= currentShirtSize === size ? 'selected' : '' %>><%= size %></option><% }); %>
+        </select>
+      </label>
+      <label>Talla de pantalón (numérica)
+        <input name="talla_pantalon" type="number" min="0.1" step="any" inputmode="decimal" value="<%= oficial.talla_pantalon || '' %>">
+      </label>
+      <label>Talla de cinturón (numérica)
+        <input name="talla_cinturon" type="number" min="0.1" step="any" inputmode="decimal" value="<%= oficial.talla_cinturon || '' %>">
+      </label>
+      <h3 class="form-topic-title">Datos personales</h3>
+      <label>Sexo<select name="sexo"><option <%= oficial.sexo === 'Masculino' ? 'selected' : '' %>>Masculino</option><option <%= oficial.sexo === 'Femenino' ? 'selected' : '' %>>Femenino</option></select></label>
+      <label>Edad (automática)<input name="edad" type="number" min="0" step="1" value="<%= oficial.edad || '' %>" readonly></label>
+      <label>Fecha de nacimiento<input name="fecha_nacimiento" type="date" value="<%= oficial.fecha_nacimiento || '' %>" data-birth-date></label>
+      <% const bodyTypes = [{ value: 'ECTOMORFO', description: 'complexión delgada y extremidades largas' }, { value: 'MESOMORFO', description: 'complexión atlética y musculosa' }, { value: 'ENDOMORFO', description: 'complexión más ancha y tendencia a acumular grasa' }]; const currentBodyType = oficial.contextura || ''; const knownBodyType = bodyTypes.some((type) => type.value === currentBodyType.toLocaleUpperCase('es')); const skinColors = [{ value: 'MUY CLARA', label: 'Muy clara' }, { value: 'CLARA', label: 'Clara' }, { value: 'TRIGUEÑA', label: 'Trigueña' }, { value: 'MORENA', label: 'Morena' }, { value: 'OSCURA', label: 'Oscura' }, { value: 'OTRO', label: 'Otro' }]; const eyeColors = [{ value: 'MARRÓN', label: 'Marrón' }, { value: 'NEGRO', label: 'Negro' }, { value: 'AZUL', label: 'Azul' }, { value: 'VERDE', label: 'Verde' }, { value: 'MIEL', label: 'Miel' }, { value: 'GRIS', label: 'Gris' }, { value: 'OTRO', label: 'Otro' }]; const currentSkinColor = oficial.tipo_piel || ''; const currentEyeColor = oficial.color_ojos || ''; %>
+      <h3 class="form-topic-title">Características físicas</h3>
+      <label>Contextura corporal
+        <select name="contextura">
+          <option value="">Seleccionar contextura</option>
+          <% if (currentBodyType && !knownBodyType) { %><option value="<%= currentBodyType %>" selected><%= currentBodyType %> (valor anterior)</option><% } %>
+          <% bodyTypes.forEach((type) => { %><option value="<%= type.value %>" <%= currentBodyType.toLocaleUpperCase('es') === type.value ? 'selected' : '' %>><%= type.value.charAt(0) + type.value.slice(1).toLocaleLowerCase('es') %> — <%= type.description %></option><% }); %>
+        </select>
+      </label>
+      <label>Color de piel
+        <select name="tipo_piel">
+          <option value="">Seleccionar color de piel</option>
+          <% if (currentSkinColor && !skinColors.some((color) => color.value === currentSkinColor.toLocaleUpperCase('es'))) { %><option value="<%= currentSkinColor %>" selected><%= currentSkinColor %> (valor anterior)</option><% } %>
+          <% skinColors.forEach((color) => { %><option value="<%= color.value %>" <%= currentSkinColor.toLocaleUpperCase('es') === color.value ? 'selected' : '' %>><%= color.label %></option><% }); %>
+        </select>
+      </label>
+      <label>Color de ojos
+        <select name="color_ojos">
+          <option value="">Seleccionar color de ojos</option>
+          <% if (currentEyeColor && !eyeColors.some((color) => color.value === currentEyeColor.toLocaleUpperCase('es'))) { %><option value="<%= currentEyeColor %>" selected><%= currentEyeColor %> (valor anterior)</option><% } %>
+          <% eyeColors.forEach((color) => { %><option value="<%= color.value %>" <%= currentEyeColor.toLocaleUpperCase('es') === color.value ? 'selected' : '' %>><%= color.label %></option><% }); %>
+        </select>
+      </label>
+      <label>¿Tiene tatuajes?
+        <select name="tatuajes_tiene" data-condition-toggle="tatuajes" required>
+          <option value="">Seleccionar</option>
+          <option value="no" <%= hasTattoos ? '' : 'selected' %>>No</option>
+          <option value="si" <%= hasTattoos ? 'selected' : '' %>>Sí</option>
+        </select>
+      </label>
+      <label data-condition-details="tatuajes" <%= hasTattoos ? '' : 'hidden' %>>Detalles de los tatuajes (cantidad y ubicación)
+        <textarea name="tatuajes" rows="2" data-condition-detail <%= hasTattoos ? 'required' : 'disabled' %>><%= hasTattoos ? oficial.tatuajes : '' %></textarea>
+      </label>
+      <label>¿Tiene cicatrices?
+        <select name="cicatriz_tiene" data-condition-toggle="cicatriz" required>
+          <option value="">Seleccionar</option>
+          <option value="no" <%= hasScars ? '' : 'selected' %>>No</option>
+          <option value="si" <%= hasScars ? 'selected' : '' %>>Sí</option>
+        </select>
+      </label>
+      <label data-condition-details="cicatriz" <%= hasScars ? '' : 'hidden' %>>Detalles de las cicatrices (cantidad y ubicación)
+        <textarea name="cicatriz" rows="2" data-condition-detail <%= hasScars ? 'required' : 'disabled' %>><%= hasScars ? oficial.cicatriz : '' %></textarea>
+      </label>
+      <h3 class="form-topic-title">Lugar de nacimiento y residencia</h3>
+      <label class="span-2">Otra referencia del lugar<textarea name="lugar_nacimiento" rows="2"><%= oficial.lugar_nacimiento || '' %></textarea></label>
+      <%- include('partials/geography-fields', { prefix: 'nacimiento', label: 'Lugar de nacimiento', estados, selected: { state: oficial.nacimiento_estado, municipality: oficial.nacimiento_municipio, parish: oficial.nacimiento_parroquia } }) %>
+      <label>Archivo de partida (PDF o archivo multimedia compatible; máximo 10 MB)
+        <% if (oficial.partida_nacimiento_archivo) { %>
+          <span>Archivo actual: <a href="/expedientes/<%= oficial.id %>/partida-nacimiento" data-document-preview data-preview-type="<%= oficial.partida_nacimiento_tipo || '' %>"><%= oficial.partida_nacimiento_nombre || 'Ver partida de nacimiento' %></a>. Adjunta otro archivo solo si deseas reemplazarlo.</span>
+        <% } %>
+        <input name="partida_nacimiento_archivo" type="file" accept="<%= supportedPreviewAccept %>">
+      </label>
+      <%- include('partials/geography-fields', { prefix: 'direccion', label: 'Residencia', estados, selected: { state: oficial.direccion_estado, municipality: oficial.direccion_municipio, parish: oficial.direccion_parroquia } }) %>
+      <label class="span-2">Dirección detallada (calle, casa u otra referencia)<textarea name="direccion_descripcion" rows="3" autocomplete="street-address"><%= oficial.direccion_descripcion || (oficial.direccion_estado ? '' : oficial.direccion || '') %></textarea></label>
+      <h3 class="form-topic-title">Centro de votación</h3>
+      <label>Centro de votación<input name="centro_votacion" value="<%= oficial.centro_votacion || '' %>"></label>
+      <%- include('partials/geography-fields', { prefix: 'centro_votacion', label: 'Ubicación del centro de votación', estados, selected: { state: oficial.centro_votacion_estado, municipality: oficial.centro_votacion_municipio, parish: oficial.centro_votacion_parroquia } }) %>
+      <label class="span-2">Otra referencia<textarea name="centro_votacion_direccion" rows="2"><%= oficial.centro_votacion_direccion || '' %></textarea></label>
+      <h3 class="form-topic-title">Identificación fiscal y contacto</h3>
+      <label>RIF<input name="rif" value="<%= oficial.rif || '' %>" placeholder="V-00000000-" inputmode="numeric" maxlength="12"></label>
+      <label>Correo<input name="correo" type="email" value="<%= oficial.correo || '' %>" placeholder="usuario@gmail.com" pattern="[^@\s]+@gmail\.com" title="Ingresa un correo válido terminado en @gmail.com."></label>
+      <label>Teléfono móvil
+        <span class="phone-input-group phone-selector" data-operator-selector>
+          <input type="search" data-operator-search value="<%= phoneOperator %>" placeholder="Escribe o busca" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mobile-operator-options" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="Busca o escribe la operadora">
+          <div id="mobile-operator-options" class="geography-suggestions" role="listbox" hidden></div>
+          <select name="telefono_operadora" data-phone-prefix class="geography-value" tabindex="-1" aria-hidden="true">
+            <option value="">Seleccionar operadora</option>
+            <% phonePrefixes.forEach((prefix) => { %><option value="<%= prefix %>" <%= phoneOperator === prefix ? 'selected' : '' %>><%= prefix %></option><% }); %>
+          </select>
+          <input name="telefono_movil" type="tel" value="<%= phoneSubscriber %>" placeholder="1234567" maxlength="7" pattern="[0-9]{7}" data-phone-number data-digits-only inputmode="numeric" aria-label="Resto del número móvil" title="Ingresa los 7 dígitos del número móvil.">
+        </span>
+      </label>
+      <label>¿Tiene teléfono fijo?
+        <select name="telefono_fijo_tiene" data-fixed-phone-toggle required>
+          <option value="">Seleccionar</option>
+          <option value="no" <%= oficial.telefono_fijo ? '' : 'selected' %>>No</option>
+          <option value="si" <%= oficial.telefono_fijo ? 'selected' : '' %>>Sí</option>
+        </select>
+      </label>
+      <label data-fixed-phone-container <%= oficial.telefono_fijo ? '' : 'hidden' %>>Número de teléfono fijo
+        <span class="phone-input-group phone-selector" data-operator-selector>
+          <input type="search" data-operator-search value="<%= fixedAreaCode %>" placeholder="Escribe o busca" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="fixed-area-options" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="Busca o escribe el código de área" <%= oficial.telefono_fijo ? 'required' : 'disabled' %>>
+          <div id="fixed-area-options" class="geography-suggestions" role="listbox" hidden></div>
+          <select name="telefono_fijo_codigo" data-phone-prefix data-fixed-phone-number class="geography-value" tabindex="-1" aria-hidden="true" <%= oficial.telefono_fijo ? 'required' : 'disabled' %>>
+            <option value="">Seleccionar código de área</option>
+            <% fixedAreaCodes.forEach((code) => { %><option value="<%= code %>" <%= fixedAreaCode === code ? 'selected' : '' %>><%= code %></option><% }); %>
+          </select>
+          <input name="telefono_fijo" value="<%= fixedSubscriber %>" data-phone-number data-digits-only inputmode="numeric" maxlength="7" pattern="[0-9]{7}" aria-label="Número fijo" <%= oficial.telefono_fijo ? 'required' : 'disabled' %>>
+        </span>
+      </label>
+    </div>
+  </section>
+  <section class="form-module" data-module="emergencia">
+    <div class="form-title"><span>06</span><div><h2>Contacto de emergencia</h2><p>Persona a contactar ante una emergencia.</p></div></div>
+    <div class="form-grid">
+      <h3 class="form-topic-title">Persona y ubicación</h3>
+      <label>Nombres y apellidos<input name="contacto_nombre" value="<%= emergencia.nombres_apellidos_familiar || '' %>" data-letters-only></label>
+      <%- include('partials/geography-fields', { prefix: 'contacto', label: 'Ubicación', estados, selected: { state: emergencia.direccion_estado, municipality: emergencia.direccion_municipio, parish: emergencia.direccion_parroquia } }) %>
+      <label class="span-2">Otra referencia<textarea name="contacto_direccion" rows="3"><%= emergencia.direccion_descripcion || (emergencia.direccion_estado ? '' : emergencia.direccion || '') %></textarea></label>
+      <h3 class="form-topic-title">Medios de contacto</h3>
+      <label>Teléfono del contacto
+        <span class="phone-input-group phone-selector" data-operator-selector>
+          <input type="search" data-operator-search value="<%= emergencyOperator %>" placeholder="Escribe o busca" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="contact-operator-options" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="Escribe o busca la operadora del contacto">
+          <div id="contact-operator-options" class="geography-suggestions" role="listbox" hidden></div>
+          <select name="contacto_telefono_operadora" data-phone-prefix class="geography-value" tabindex="-1" aria-hidden="true">
+            <option value="">Seleccionar operadora</option>
+            <% phonePrefixes.forEach((prefix) => { %><option value="<%= prefix %>" <%= emergencyOperator === prefix ? 'selected' : '' %>><%= prefix %></option><% }); %>
+          </select>
+          <input name="contacto_telefono" value="<%= emergencySubscriber %>" data-phone-number data-digits-only inputmode="numeric" maxlength="7" pattern="[0-9]{7}" placeholder="1234567" aria-label="Resto del teléfono">
+        </span>
+      </label>
+      <label>Parentesco<input name="contacto_parentesco" value="<%= emergencia.parentesco || '' %>" data-letters-only></label>
+      <h3 class="form-topic-title">Contactos adicionales</h3>
+      <label>¿Deseas agregar otros contactos de emergencia?
+        <select name="contactos_adicionales_tiene" data-additional-emergency-toggle required>
+          <option value="">Seleccionar</option>
+          <option value="no" <%= contactosAdicionalesTiene === 'no' ? 'selected' : '' %>>No</option>
+          <option value="si" <%= contactosAdicionalesTiene === 'si' ? 'selected' : '' %>>Sí</option>
+        </select>
+      </label>
+      <button class="button-cancel" type="button" data-additional-emergency-add>Agregar contacto</button>
+      <div class="span-2 additional-courses-fields" data-additional-emergency-fields hidden>
+        <div data-additional-emergency-list>
+          <% (contactosAdicionales || []).forEach((contacto, index) => { %><%- include('partials/additional-emergency-contact', { contacto: Object.assign({}, contacto, { selectorId: index }), contactoActivo: contactosAdicionalesTiene === 'si' }) %><% }); %>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="form-module" data-module="profesional">
+    <div class="form-title"><span>02</span><div><h2>Datos profesionales</h2><p>Rango, carrera policial y trayectoria institucional.</p></div></div>
+    <div class="form-grid">
+      <h3 class="form-topic-title">Cargo y estatus</h3>
+      <label>Rango<input name="rango" value="<%= oficial.rango || '' %>"></label>
+      <label>Credencial única<input name="credencial_unica" value="<%= oficial.credencial_unica || '' %>" placeholder="PMZ- (opcional)" data-credential-input data-progress-exclude inputmode="numeric" maxlength="16" pattern="^PMZ-[0-9]+$" title="Escribe PMZ- seguido solo de números."></label>
+      <% const statusAliases = { 'Licencia': 'Reposo', 'Comisión': 'Comisiones', 'Comision': 'Comisiones' }; const currentStatus = statusAliases[oficial.estatus_actual] || oficial.estatus_actual || ''; %>
+      <label>Estatus actual
+        <select name="estatus_actual" required>
+          <option value="Activo" <%= currentStatus === 'Activo' ? 'selected' : '' %>>Activo</option>
+          <option value="Reposo" <%= currentStatus === 'Reposo' ? 'selected' : '' %>>Reposo</option>
+          <option value="Vacaciones" <%= currentStatus === 'Vacaciones' ? 'selected' : '' %>>Vacaciones</option>
+          <option value="Comisiones" <%= currentStatus === 'Comisiones' ? 'selected' : '' %>>Comisiones</option>
+          <% if (currentStatus === 'Baja administrativa') { %><option value="Baja administrativa" selected>Baja administrativa (valor anterior)</option><% } %>
+        </select>
+      </label>
+      <h3 class="form-topic-title">Ingreso y trayectoria policial</h3>
+      <label>Documento de ingreso a la función policial (PDF, máximo 10 MB)
+        <% if (oficial.tiempo_funcion_policial_archivo) { %>
+          <span>Documento actual: <a href="/expedientes/<%= oficial.id %>/trayectoria-policial/tiempo-funcion-policial" data-document-preview data-preview-type="<%= oficial.tiempo_funcion_policial_tipo || 'application/pdf' %>"><%= oficial.tiempo_funcion_policial_nombre || 'Ver documento actual' %></a>. Adjunta otro PDF solo para reemplazarlo.</span>
+        <% } %>
+        <input name="tiempo_funcion_policial_archivo" type="file" accept=".pdf,application/pdf">
+      </label>
+      <label>Fecha de ingreso a la función policial
+        <input name="fecha_ingreso" type="date" value="<%= oficial.fecha_ingreso || '' %>" data-start-date="funcion-policial">
+      </label>
+      <label>Fecha de egreso de la función policial (si aplica)
+        <input name="fecha_egreso_funcion_policial" type="date" value="<%= oficial.fecha_egreso_funcion_policial || '' %>" data-end-date="funcion-policial">
+      </label>
+      <label>Años en la función policial
+        <input name="anos_funcion_policial" type="number" min="0" step="1" inputmode="numeric" data-years-output="funcion-policial" value="<%= oficial.anos_funcion_policial ?? '' %>" readonly>
+      </label>
+      <label class="span-2">Descripción del servicio en la función policial
+        <textarea name="tiempo_funcion_policial" rows="3"><%= oficial.tiempo_funcion_policial || '' %></textarea>
+      </label>
+      <h3 class="form-topic-title">Servicio en la administración pública</h3>
+      <label>Fecha de ingreso a la administración pública
+        <span class="service-date-fields">
+          <input name="fecha_ingreso_publica_display" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/AAAA" value="<%= oficial.fecha_ingreso_administracion ? oficial.fecha_ingreso_administracion.split('-').reverse().join('/') : '' %>" data-service-date-display aria-label="Fecha en formato día, mes y año">
+          <input type="date" value="<%= oficial.fecha_ingreso_administracion || '' %>" data-service-date-picker aria-label="Selecciona la fecha con el calendario">
+          <input name="fecha_ingreso_publica" type="hidden" value="<%= oficial.fecha_ingreso_administracion || '' %>" data-service-start>
+        </span>
+        <small>Escribe día, mes y año, o selecciónalos con el calendario.</small>
+      </label>
+      <label>Años de servicio
+        <input name="anos_servicio_publico" type="number" min="0" step="1" inputmode="numeric" data-service-years value="<%= oficial.anos_servicio_publico === null || oficial.anos_servicio_publico === undefined ? '' : oficial.anos_servicio_publico %>" readonly>
+      </label>
+      <label>Adjuntar PDF o foto del carnet militar (máximo 10 MB)
+        <% if (oficial.formacion_militar_archivo) { %>
+          <span>Archivo actual: <a href="/expedientes/<%= oficial.id %>/formacion-militar" data-document-preview data-preview-type="<%= oficial.formacion_militar_tipo || '' %>"><%= oficial.formacion_militar_nombre || 'Ver archivo actual' %></a>. Selecciona otro archivo solo para reemplazarlo.</span>
+        <% } %>
+        <input name="formacion_militar_archivo" type="file" accept="<%= supportedPreviewAccept %>">
+      </label>
+      <h3 class="form-topic-title">Historial en otras instituciones</h3>
+      <label>¿Proviene de otra institución policial?
+        <select name="proviene_otra_institucion" data-condition-toggle="institucion-anterior" required>
+          <option value="no" <%= hasPreviousInstitution ? '' : 'selected' %>>No</option>
+          <option value="si" <%= hasPreviousInstitution ? 'selected' : '' %>>Sí</option>
+        </select>
+      </label>
+      <label data-condition-details="institucion-anterior" <%= hasPreviousInstitution ? '' : 'hidden' %>>Institución policial anterior
+        <input name="institucion_anterior" value="<%= oficial.institucion_anterior || '' %>" data-condition-detail <%= hasPreviousInstitution ? 'required' : 'disabled' %>>
+      </label>
+      <label class="span-2" data-condition-details="institucion-anterior" <%= hasPreviousInstitution ? '' : 'hidden' %>>Antecedentes en la institución anterior
+        <textarea name="antecedentes_institucion" rows="3" data-condition-detail <%= hasPreviousInstitution ? 'required' : 'disabled' %>><%= oficial.antecedentes_institucion || '' %></textarea>
+      </label>
+      <label class="span-2" data-condition-details="institucion-anterior" <%= hasPreviousInstitution ? '' : 'hidden' %>>Documento de respaldo de antecedentes (PDF, JPG o PNG)
+        <% if (oficial.antecedentes_institucion_archivo) { %>
+          <span>Archivo actual: <a href="/expedientes/<%= oficial.id %>/antecedentes-institucion" data-document-preview data-preview-type="<%= oficial.antecedentes_institucion_tipo || '' %>"><%= oficial.antecedentes_institucion_nombre || 'Vista previa' %></a></span>
+        <% } %>
+        <input name="antecedentes_institucion_archivo" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-condition-detail data-condition-optional <%= hasPreviousInstitution ? '' : 'disabled' %>>
+      </label>
+      <h3 class="form-topic-title">Curso de formación policial</h3>
+      <label>Tiempo curso de formación<input name="tiempo_curso_formacion" value="<%= oficial.tiempo_curso_formacion || '' %>"></label>
+      <label>Fecha de ingreso al curso de formación
+        <input name="fecha_ingreso_curso_formacion" type="date" value="<%= oficial.fecha_ingreso_curso_formacion || '' %>" data-start-date="curso-formacion">
+      </label>
+      <label>Fecha de egreso del curso de formación (si aplica)
+        <input name="fecha_egreso_curso_formacion" type="date" value="<%= oficial.fecha_egreso_curso_formacion || '' %>" data-end-date="curso-formacion">
+      </label>
+      <label>Años de curso de formación
+        <input name="anos_curso_formacion" type="number" min="0" step="1" inputmode="numeric" data-years-output="curso-formacion" value="<%= oficial.anos_curso_formacion ?? '' %>" readonly>
+      </label>
+      <label>Adjuntar PDF del curso de formación (máximo 10 MB)
+        <% if (oficial.tiempo_curso_formacion_archivo) { %>
+          <span>Archivo actual: <a href="/expedientes/<%= oficial.id %>/trayectoria-policial/tiempo-curso-formacion" data-document-preview data-preview-type="<%= oficial.tiempo_curso_formacion_tipo || 'application/pdf' %>"><%= oficial.tiempo_curso_formacion_nombre || 'Ver PDF actual' %></a>. Adjunta otro PDF solo para reemplazarlo.</span>
+        <% } %>
+        <input name="tiempo_curso_formacion_archivo" type="file" accept=".pdf,application/pdf">
+      </label>
+      <div class="span-2">
+        <h3>Cursos de formación adicionales registrados</h3>
+        <% if (cursosAdicionales.length) { %>
+          <ul class="additional-course-records">
+            <% cursosAdicionales.forEach((course) => { %>
+              <li>
+                <strong><%= course.nombre %></strong>
+                <span>Ingreso: <%= course.fecha_ingreso %> · Egreso: <%= course.fecha_egreso %></span>
+                <a href="/expedientes/<%= oficial.id %>/cursos-formacion-adicionales/<%= course.id %>/documento" data-document-preview data-preview-type="<%= course.archivo_tipo || 'application/pdf' %>"><%= course.archivo_nombre || 'Ver PDF' %></a>
+              </li>
+            <% }); %>
+          </ul>
+        <% } else { %><p>No hay otros cursos registrados.</p><% } %>
+      </div>
+      <h3 class="form-topic-title">Otros cursos de formación</h3>
+      <label>¿Deseas agregar otros cursos de formación?
+        <select name="cursos_adicionales_tiene" data-additional-courses-toggle required>
+          <option value="no" selected>No</option>
+          <option value="si">Sí</option>
+        </select>
+      </label>
+      <div class="span-2 additional-courses-fields" data-additional-courses-fields hidden>
+        <p>Agrega cada curso con sus fechas y el documento PDF. Puedes añadir hasta 10 cursos por vez.</p>
+        <div data-additional-course-list></div>
+        <button class="button-cancel" type="button" data-additional-course-add>Agregar curso</button>
+      </div>
+      <h3 class="form-topic-title">Expediente académico de carrera policial</h3>
+      <label>Fecha de ingreso según comunicado VISIPOL
+        <input name="fecha_ingreso_dicipol" type="date" value="<%= oficial.fecha_ingreso_dicipol || '' %>" required>
+      </label>
+      <label class="span-2">Comunicado de ingreso VISIPOL (PDF o archivo multimedia compatible; máximo 10 MB)
+        <% if (oficial.comunicado_dicipol_archivo) { %>
+          <span>Archivo actual: <a href="/expedientes/<%= oficial.id %>/comunicado-dicipol" data-document-preview data-preview-type="<%= oficial.comunicado_dicipol_tipo || '' %>"><%= oficial.comunicado_dicipol_nombre || 'Ver comunicado VISIPOL' %></a>. Adjunta otro archivo solo si deseas reemplazarlo.</span>
+        <% } %>
+        <input name="comunicado_dicipol" type="file" accept="<%= supportedPreviewAccept %>" <%= oficial.comunicado_dicipol_archivo ? '' : 'required' %>>
+      </label>
+      <label>Fecha del comunicado VISIPOL
+        <input name="comunicado_dicipol_fecha_documento" type="date" value="<%= oficial.comunicado_dicipol_fecha_documento || '' %>" required>
+      </label>
+      <label>Vencimiento del comunicado VISIPOL
+        <input name="comunicado_dicipol_fecha_vencimiento" type="date" value="<%= oficial.comunicado_dicipol_fecha_vencimiento || '' %>" required>
+      </label>
+    </div>
+  </section>
+  <section class="form-module" data-module="academico">
+    <div class="form-title"><span>03</span><div><h2>Datos académicos</h2><p>Formación académica e institucional del funcionario.</p></div></div>
+    <div class="form-grid">
+      <label>Nivel académico
+        <select name="nivel_academico" data-academic-level-toggle>
+          <option value="">Seleccionar nivel</option>
+          <% const knownAcademicLevels = ['BACHILLER', 'TSU', 'UNIVERSITARIO', 'POSGRADO']; if (academicLevelValue && !knownAcademicLevels.includes(academicLevelValue)) { %><option value="<%= academicLevelValue %>" selected><%= oficial.nivel_academico %> (valor anterior)</option><% } %>
+          <option value="BACHILLER" <%= academicLevelValue.includes('BACHILLER') ? 'selected' : '' %>>Bachiller</option>
+          <option value="TSU" <%= academicLevelValue === 'TSU' ? 'selected' : '' %>>Técnico Superior Universitario (TSU)</option>
+          <option value="UNIVERSITARIO" <%= academicLevelValue === 'UNIVERSITARIO' ? 'selected' : '' %>>Universitario</option>
+          <option value="POSGRADO" <%= academicLevelValue === 'POSGRADO' ? 'selected' : '' %>>Posgrado</option>
+        </select>
+      </label>
+      <label data-academic-additional-toggle-container <%= hasBachiller ? '' : 'hidden' %>>¿Tiene estudios adicionales al bachiller?
+        <select name="tiene_estudios_adicionales" data-academic-additional-toggle <%= hasBachiller ? 'required' : 'disabled' %>>
+          <option value="">Seleccionar</option>
+          <option value="no" <%= hasBachiller && !hasLegacyAcademicDetails ? 'selected' : '' %>>No</option>
+          <option value="si" <%= hasBachiller && hasLegacyAcademicDetails ? 'selected' : '' %>>Sí</option>
+        </select>
+      </label>
+      <div class="span-2 academic-details" data-academic-level-details data-existing-academic-details="<%= hasLegacyAcademicDetails ? 'true' : 'false' %>" <%= hasHigherEducation || (hasBachiller && hasLegacyAcademicDetails) ? '' : 'hidden' %>>
+        <div class="form-grid">
+          <h3 class="form-topic-title">Formación y título</h3>
+          <label>Grado académico
+            <input name="grado_academico" value="<%= oficial.grado_academico || '' %>" data-academic-detail <%= hasHigherEducation || (hasBachiller && hasLegacyAcademicDetails) ? '' : 'disabled' %>>
+          </label>
+          <label>Título de formación
+            <input name="titulo_formacion" value="<%= oficial.titulo_formacion || '' %>" data-academic-detail <%= hasHigherEducation || (hasBachiller && hasLegacyAcademicDetails) ? '' : 'disabled' %>>
+          </label>
+          <label>Especialidades
+            <input name="especialidades" value="<%= oficial.especialidades || '' %>" data-academic-detail <%= hasHigherEducation || (hasBachiller && hasLegacyAcademicDetails) ? '' : 'disabled' %>>
+          </label>
+          <% const studyStatuses = ['EN CURSO', 'CULMINADO', 'INCONCLUSO']; const currentStudyStatus = String(oficial.estatus_estudio || '').toLocaleUpperCase('es'); %>
+          <label>Estatus de estudio
+            <select name="estatus_estudio" data-academic-detail <%= hasHigherEducation || (hasBachiller && hasLegacyAcademicDetails) ? '' : 'disabled' %>>
+              <option value="">Seleccionar estatus</option>
+              <% if (currentStudyStatus && !studyStatuses.includes(currentStudyStatus)) { %><option value="<%= currentStudyStatus %>" selected><%= oficial.estatus_estudio %> (valor anterior)</option><% } %>
+              <% studyStatuses.forEach((status) => { %><option value="<%= status %>" <%= currentStudyStatus === status ? 'selected' : '' %>><%= status.charAt(0) + status.slice(1).toLocaleLowerCase('es') %></option><% }); %>
+            </select>
+          </label>
+          <label>Documento del título o formación (PDF, máximo 10 MB)
+            <% if (oficial.titulo_formacion_archivo) { %>
+              <span>Documento actual: <a href="/expedientes/<%= oficial.id %>/titulo-formacion" data-document-preview data-preview-type="<%= oficial.titulo_formacion_tipo || 'application/pdf' %>"><%= oficial.titulo_formacion_nombre || 'Ver título actual' %></a>. Adjunta otro PDF solo para reemplazarlo.</span>
+            <% } %>
+            <input name="titulo_formacion_archivo" type="file" accept=".pdf,application/pdf" data-academic-detail <%= hasHigherEducation || (hasBachiller && hasLegacyAcademicDetails) ? '' : 'disabled' %>>
+          </label>
+          <h3 class="form-topic-title">Institución y fechas</h3>
+          <label>Lugar de estudio<input name="lugar_estudio" value="<%= oficial.lugar_estudio || '' %>" data-academic-detail <%= hasHigherEducation || (hasBachiller && hasLegacyAcademicDetails) ? '' : 'disabled' %>></label>
+          <label>Nombre de la institución<input name="institucion" value="<%= oficial.institucion || '' %>" data-academic-detail <%= hasHigherEducation || (hasBachiller && hasLegacyAcademicDetails) ? '' : 'disabled' %>></label>
+          <label>Centro de formación<input name="centro_formacion" value="<%= oficial.centro_formacion || '' %>" data-academic-detail <%= hasHigherEducation || (hasBachiller && hasLegacyAcademicDetails) ? '' : 'disabled' %>></label>
+          <label>Fecha de ingreso<input name="fecha_ingreso_academico" type="date" value="<%= oficial.fecha_ingreso_academico || '' %>" data-academic-detail data-start-date="academico" <%= hasHigherEducation || (hasBachiller && hasLegacyAcademicDetails) ? '' : 'disabled' %>></label>
+          <label>Fecha de egreso (si aplica)<input name="fecha_egreso_academico" type="date" value="<%= oficial.fecha_egreso_academico || '' %>" data-academic-detail data-end-date="academico" <%= hasHigherEducation || (hasBachiller && hasLegacyAcademicDetails) ? '' : 'disabled' %>></label>
+          <label>Años de formación académica
+            <input name="anos_formacion_academica" type="number" min="0" step="1" inputmode="numeric" data-academic-detail data-years-output="academico" value="<%= oficial.anos_formacion_academica ?? '' %>" <%= hasHigherEducation || (hasBachiller && hasLegacyAcademicDetails) ? '' : 'disabled' %> readonly>
+          </label>
+          <h3 class="form-topic-title">Carreras adicionales</h3>
+          <label>¿Tiene otra carrera académica?
+            <select name="tiene_segunda_carrera" data-condition-toggle="segunda-carrera" data-academic-detail <%= hasHigherEducation || (hasBachiller && hasLegacyAcademicDetails) ? '' : 'disabled' %>>
+              <option value="">Seleccionar</option>
+              <option value="no" <%= hasSecondCareer ? '' : 'selected' %>>No</option>
+              <option value="si" <%= hasSecondCareer ? 'selected' : '' %>>Sí</option>
+            </select>
+          </label>
+          <label data-condition-details="segunda-carrera" <%= hasSecondCareer ? '' : 'hidden' %>>Nombre de la carrera adicional
+            <input name="segunda_carrera" value="<%= oficial.segunda_carrera || '' %>" data-condition-detail <%= hasSecondCareer ? 'required' : 'disabled' %>>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="form-module" data-module="vulnerable">
+    <div class="form-title"><span>04</span><div><h2>Condición vulnerable</h2><p>Vivienda y personas a cargo del funcionario.</p></div></div>
+    <div class="form-grid">
+      <h3 class="form-topic-title">Vivienda</h3>
+      <% const housingAreas = ['TRONCAL', 'URBANA', 'VIAL']; const currentArea = String(oficial.area || '').trim().toLocaleUpperCase('es'); if (currentArea && !housingAreas.includes(currentArea)) { %><label>Área
+        <select name="area"><option value="<%= currentArea %>" selected><%= oficial.area %> (valor anterior)</option><% housingAreas.forEach((area) => { %><option value="<%= area %>"><%= area.charAt(0) + area.slice(1).toLocaleLowerCase('es') %></option><% }); %></select>
+      </label><% } else { %>
+      <label>Área
+        <select name="area"><% housingAreas.forEach((area) => { %><option value="<%= area %>" <%= currentArea === area ? 'selected' : '' %>><%= area.charAt(0) + area.slice(1).toLocaleLowerCase('es') %></option><% }); %></select>
+      </label>
+      <% } %>
+      <label>Tipo de vivienda
+        <select name="tipo_vivienda">
+          <option value="">Seleccionar tipo</option>
+          <% const housingTypes = ['PROPIA', 'ALQUILADA', 'FAMILIAR', 'CEDIDA', 'PRESTADA', 'ASIGNADA', 'OTRA']; const currentHousingType = String(oficial.tipo_vivienda || '').trim().toLocaleUpperCase('es'); if (currentHousingType && !housingTypes.includes(currentHousingType)) { %><option value="<%= currentHousingType %>" selected><%= oficial.tipo_vivienda %> (valor anterior)</option><% } %>
+          <% housingTypes.forEach((type) => { %><option value="<%= type %>" <%= currentHousingType === type ? 'selected' : '' %>><%= type.charAt(0) + type.slice(1).toLocaleLowerCase('es') %></option><% }); %>
+        </select>
+      </label>
+      <% const propertySeverities = ['DETERIORADO', 'ALTO RIESGO']; const currentPropertySeverity = String(oficial.gravedad_inmueble || '').trim().toLocaleUpperCase('es'); %>
+      <label>Gravedad del inmueble
+        <select name="gravedad_inmueble">
+          <option value="">Seleccionar condición</option>
+          <% if (currentPropertySeverity && !propertySeverities.includes(currentPropertySeverity)) { %><option value="<%= currentPropertySeverity %>" selected><%= oficial.gravedad_inmueble %> (valor anterior)</option><% } %>
+          <% propertySeverities.forEach((severity) => { %><option value="<%= severity %>" <%= currentPropertySeverity === severity ? 'selected' : '' %>><%= severity.charAt(0) + severity.slice(1).toLocaleLowerCase('es') %></option><% }); %>
+        </select>
+      </label>
+      <label>Núcleos familiares (ej.: 2)<input name="nucleos_familiares" type="number" min="0" step="1" inputmode="numeric" placeholder="Ej.: 2" value="<%= oficial.nucleos_familiares ?? '' %>"></label>
+      <label>Personas en la vivienda (ej.: 5)<input name="personas_vivienda" type="number" min="0" step="1" inputmode="numeric" placeholder="Ej.: 5" value="<%= oficial.personas_vivienda ?? '' %>"></label>
+      <h3 class="form-topic-title">Núcleo familiar y personas a cargo</h3>
+      <label>¿Tiene hijos?
+        <select name="tiene_hijos" data-count-toggle="hijos" required>
+          <option value="">Seleccionar</option>
+          <option value="no" <%= Number(oficial.cantidad_hijos || 0) > 0 ? '' : 'selected' %>>No</option>
+          <option value="si" <%= Number(oficial.cantidad_hijos || 0) > 0 ? 'selected' : '' %>>Sí</option>
+        </select>
+      </label>
+      <label data-count-details="hijos" <%= Number(oficial.cantidad_hijos || 0) > 0 ? '' : 'hidden' %>>Cantidad de hijos
+        <input name="cantidad_hijos" type="number" min="1" step="1" inputmode="numeric" value="<%= oficial.cantidad_hijos || '' %>" data-count-field <%= Number(oficial.cantidad_hijos || 0) > 0 ? '' : 'disabled' %>>
+      </label>
+      <label>¿Tiene personas mayores a su cargo?
+        <select name="tiene_mayores_cargo" data-count-toggle="mayores-cargo" required>
+          <option value="">Seleccionar</option>
+          <option value="no" <%= Number(oficial.mayores_cargo || 0) > 0 ? '' : 'selected' %>>No</option>
+          <option value="si" <%= Number(oficial.mayores_cargo || 0) > 0 ? 'selected' : '' %>>Sí</option>
+        </select>
+      </label>
+      <label data-count-details="mayores-cargo" <%= Number(oficial.mayores_cargo || 0) > 0 ? '' : 'hidden' %>>Cantidad de personas mayores a su cargo
+        <input name="mayores_cargo" type="number" min="1" step="1" inputmode="numeric" value="<%= oficial.mayores_cargo || '' %>" data-count-field <%= Number(oficial.mayores_cargo || 0) > 0 ? '' : 'disabled' %>>
+      </label>
+      <label>¿Tiene personas con condiciones médicas a su cargo?
+        <select name="tiene_personas_condicion_medica" data-count-toggle="condicion-medica" required>
+          <option value="">Seleccionar</option>
+          <option value="no" <%= Number(oficial.personas_condicion_medica || 0) > 0 ? '' : 'selected' %>>No</option>
+          <option value="si" <%= Number(oficial.personas_condicion_medica || 0) > 0 ? 'selected' : '' %>>Sí</option>
+        </select>
+      </label>
+      <label data-count-details="condicion-medica" <%= Number(oficial.personas_condicion_medica || 0) > 0 ? '' : 'hidden' %>>Cantidad de personas con condiciones médicas
+        <input name="personas_condicion_medica" type="number" min="1" step="1" inputmode="numeric" value="<%= oficial.personas_condicion_medica || '' %>" data-count-field <%= Number(oficial.personas_condicion_medica || 0) > 0 ? '' : 'disabled' %>>
+        <span>Describe sus condiciones médicas</span>
+        <textarea name="descripcion_condiciones_medicas_cargo" rows="4" maxlength="1000" placeholder="Ej.: una persona con hipertensión y otra con diabetes" data-count-field <%= Number(oficial.personas_condicion_medica || 0) > 0 ? '' : 'disabled' %>><%= oficial.descripcion_condiciones_medicas_cargo || '' %></textarea>
+      </label>
+      <label class="span-2">Breve reseña de amenazas<textarea name="resena_amenaza" rows="4"><%= oficial.resena_amenaza || '' %></textarea></label>
+    </div>
+  </section>
+  <section class="form-module" data-module="medica">
+    <div class="form-title"><span>05</span><div><h2>Condición médica</h2><p>Información médica declarada por el funcionario.</p></div></div>
+    <div class="form-grid">
+      <h3 class="form-topic-title">Información de salud</h3>
+      <label class="span-2">Patología médica
+        <textarea name="patologia_medica" rows="5"><%= oficial.patologia_medica || '' %></textarea>
+      </label>
+      <label class="span-2">Alergias a medicamentos o alimentos
+        <textarea name="alergias" rows="5"><%= oficial.alergias || '' %></textarea>
+      </label>
+    </div>
+  </section>
+  <template data-additional-course-template>
+    <div class="additional-course-card">
+      <div class="additional-course-heading">
+        <strong>Curso adicional</strong>
+        <button class="button-cancel" type="button" data-additional-course-remove>Quitar</button>
+      </div>
+      <div class="form-grid">
+        <label>Nombre del curso
+          <input name="curso_adicional_nombre" maxlength="120" data-additional-course-field>
+        </label>
+        <label>Fecha de ingreso
+          <input name="curso_adicional_fecha_ingreso" type="date" data-additional-course-field data-additional-start>
+        </label>
+        <label>Fecha de egreso
+          <input name="curso_adicional_fecha_egreso" type="date" data-additional-course-field data-additional-end>
+        </label>
+        <label>Documento del curso (PDF, máximo 10 MB)
+          <input name="curso_adicional_archivo" type="file" accept=".pdf,application/pdf" data-additional-course-file>
+        </label>
+      </div>
+    </div>
+  </template>
+  <template data-additional-emergency-template>
+    <%- include('partials/additional-emergency-contact', { contacto: { selectorId: 'nuevo' }, contactoActivo: false }) %>
+  </template>
+  <div class="form-actions"><a class="button-cancel" href="/administrar">Cancelar</a></div>
+</form>
+  <section class="form-module" data-module="documentos">
+    <div class="form-title"><span>07</span><div><h2>Documentos oficiales</h2><p>Documentos adicionales del funcionario y fechas de vencimiento.</p></div></div>
+    <% if (documentSaved) { %><div class="save-message" role="status">Documento agregado correctamente.</div><% } %>
+    <% if (documentError) { %><div class="form-notice form-notice-error" role="alert"><strong>No se pudo adjuntar el documento.</strong><span><%= documentError %></span></div><% } %>
+    <form action="/administrar/<%= oficial.id %>/documentos" method="post" enctype="multipart/form-data">
+      <div class="form-grid">
+        <h3 class="form-topic-title">Documento adicional</h3>
+        <label>Nombre del documento<input name="nombre_documento" maxlength="120" required></label>
+        <label>Fecha del documento<input name="fecha_documento" type="date" required></label>
+        <label>Fecha de vencimiento<input name="fecha_vencimiento" type="date" required></label>
+        <label class="span-2">Archivo (PDF, imagen, audio o video compatible; máximo 10 MB)
+          <input name="documento_expediente" type="file" accept="<%= supportedPreviewAccept %>" required>
+        </label>
+      </div>
+      <div class="form-actions"><button class="button-save" type="submit">Agregar documento</button></div>
+    </form>
+    <%- include('partials/expiry-documents', { documentos }) %>
+  </section>
+</div>
+</div>
+</main>
+<%- include('partials/document-preview') %>
+<script>
+  const editTabs = document.querySelectorAll('.module-tab');
+  const editModules = document.querySelectorAll('.form-module');
+  const registrationContent = document.querySelector('.registration-content');
+  const activateEditModule = (module) => {
+    editTabs.forEach((item) => item.classList.toggle('active', item.dataset.module === module.dataset.module));
+    editModules.forEach((item) => item.classList.toggle('active', item === module));
+    registrationContent?.classList.toggle('documents-active', module.dataset.module === 'documentos');
+  };
+  editTabs.forEach((tab) => tab.addEventListener('click', () => {
+    const module = document.querySelector(`.form-module[data-module="${tab.dataset.module}"]`);
+    if (module) activateEditModule(module);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+  const initialModuleName = document.querySelector('.registration-form')?.dataset.initialModule || 'personal';
+  const initialEditModule = document.querySelector(`.form-module[data-module="${initialModuleName}"]`);
+  if (initialEditModule) activateEditModule(initialEditModule);
+  document.querySelector('.registration-form')?.addEventListener('invalid', (event) => {
+    const module = event.target.closest('.form-module');
+    if (module && !module.classList.contains('active')) activateEditModule(module);
+  }, true);
+
+  const readonlyMode = <%= readonlyMode ? 'true' : 'false' %>;
+  const editForm = document.querySelector('.registration-form');
+  const enableEditingButton = document.querySelector('[data-enable-editing]');
+
+  const readonlyControls = readonlyMode
+    ? [...document.querySelectorAll('.registration-layout input, .registration-layout select, .registration-layout textarea, .registration-layout button')]
+      .filter((field) => !field.classList.contains('module-tab'))
+    : [];
+
+  const editableSnapshots = new Map();
+
+  const setReadonlyMode = (readonly) => {
+    readonlyControls.forEach((field) => {
+      if (readonly) {
+        field.dataset.originallyDisabled = field.dataset.originallyDisabled ?? String(field.disabled);
+        field.disabled = true;
+      } else if (field.dataset.originallyDisabled !== 'true') {
+        field.disabled = false;
+      }
+    });
+  };
+
+  const takeEditableSnapshot = () => {
+    editableSnapshots.clear();
+    readonlyControls.forEach((field) => {
+      if (field instanceof HTMLInputElement && field.type === 'file') {
+        editableSnapshots.set(field, { value: '', checked: false });
+      } else {
+        editableSnapshots.set(field, {
+          value: 'value' in field ? field.value : null,
+          checked: 'checked' in field ? field.checked : null
+        });
+      }
+    });
+  };
+
+  const restoreEditableSnapshot = () => {
+    editableSnapshots.forEach((snapshot, field) => {
+      if (field instanceof HTMLInputElement && field.type === 'file') {
+        field.value = '';
+      } else {
+        if (snapshot.value !== null && 'value' in field) field.value = snapshot.value;
+        if (snapshot.checked !== null && 'checked' in field) field.checked = snapshot.checked;
+      }
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  };
+
+  if (readonlyMode) {
+    window.requestAnimationFrame(() => setReadonlyMode(true));
+  }
+
+  enableEditingButton?.addEventListener('click', () => {
+    const editingActive = enableEditingButton.classList.contains('is-editing');
+
+    if (editingActive) {
+      restoreEditableSnapshot();
+      setReadonlyMode(true);
+      document.body.classList.add('readonly-view');
+      enableEditingButton.classList.remove('is-editing');
+      enableEditingButton.setAttribute('aria-pressed', 'false');
+      enableEditingButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 20h4l11-11a2.12 2.12 0 0 0-3-3L5 17v3Zm10-12 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg> Editar datos';
+      document.querySelectorAll('[data-module-save-actions]').forEach((actions) => { actions.hidden = true; });
+      const draftStatus = document.querySelector('.draft-status');
+      if (draftStatus) draftStatus.innerHTML = '<span></span> Modo lectura';
+      return;
+    }
+
+    takeEditableSnapshot();
+    setReadonlyMode(false);
+    document.body.classList.remove('readonly-view');
+    enableEditingButton.classList.add('is-editing');
+    enableEditingButton.setAttribute('aria-pressed', 'true');
+    enableEditingButton.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 20h4l11-11a2.12 2.12 0 0 0-3-3L5 17v3Zm10-12 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg> Edición activa';
+    document.querySelectorAll('[data-module-save-actions]').forEach((actions) => { actions.hidden = false; });
+    const draftStatus = document.querySelector('.draft-status');
+    if (draftStatus) draftStatus.innerHTML = '<span></span> Editando registro';
+  });
+</script>
+<script src="/javascripts/address-selector.js?v=6"></script><script src="/javascripts/oficial-form.js?v=35"></script><script src="/javascripts/emergency-contacts.js?v=5"></script><script src="/javascripts/product-tour.js?v=1"></script><%- include('partials/ai-assistant') %></body></html>

@@ -1,0 +1,23 @@
+<% const fieldNamePrefix = typeof fieldPrefix !== 'undefined' && fieldPrefix ? fieldPrefix : prefix; const fieldNameSuffix = typeof repeatFields !== 'undefined' && repeatFields ? '[]' : ''; %>
+<div class="geography-fields" data-geography-selector="<%= prefix %>">
+  <h3 class="geography-title"><%= label %></h3>
+  <label>Estado
+    <input type="search" data-geography-search="state" value="<%= selected.state || '' %>" placeholder="Escribe para buscar estado..." role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="<%= prefix %>-state-options" autocomplete="off">
+    <div id="<%= prefix %>-state-options" class="geography-suggestions" role="listbox" hidden></div>
+    <select name="<%= fieldNamePrefix %>_estado<%= fieldNameSuffix %>" data-geography-state class="geography-value" tabindex="-1" aria-hidden="true">
+      <option value="">Seleccionar estado</option>
+      <% estados.forEach((estado) => { %><option value="<%= estado.nombre %>" data-id="<%= estado.id %>" <%= selected.state && selected.state.toLocaleUpperCase('es') === estado.nombre.toLocaleUpperCase('es') ? 'selected' : '' %>><%= estado.nombre %></option><% }); %>
+    </select>
+  </label>
+  <label>Municipio
+    <input type="search" data-geography-search="municipality" data-selected="<%= selected.municipality || '' %>" placeholder="Primero selecciona un estado" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="<%= prefix %>-municipality-options" autocomplete="off" disabled>
+    <div id="<%= prefix %>-municipality-options" class="geography-suggestions" role="listbox" hidden></div>
+    <select name="<%= fieldNamePrefix %>_municipio<%= fieldNameSuffix %>" data-geography-municipality class="geography-value" tabindex="-1" aria-hidden="true" disabled><option value="">Seleccionar municipio</option></select>
+  </label>
+  <label>Parroquia
+    <input type="search" data-geography-search="parish" data-selected="<%= selected.parish || '' %>" placeholder="Primero selecciona un municipio" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="<%= prefix %>-parish-options" autocomplete="off" disabled>
+    <div id="<%= prefix %>-parish-options" class="geography-suggestions" role="listbox" hidden></div>
+    <select name="<%= fieldNamePrefix %>_parroquia<%= fieldNameSuffix %>" data-geography-parish class="geography-value" tabindex="-1" aria-hidden="true" disabled><option value="">Seleccionar parroquia</option></select>
+  </label>
+  <small data-geography-status role="status" aria-live="polite" hidden></small>
+</div>

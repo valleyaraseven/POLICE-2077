@@ -1,0 +1,30 @@
+<section class="document-expiry-section" aria-labelledby="document-expiry-title">
+  <h2 id="document-expiry-title">Documentos adicionales del oficial</h2>
+  <% const alertDocuments = documentos.filter((document) => document.alert); %>
+  <% if (alertDocuments.length) { %>
+    <div class="document-expiry-notice" role="alert">
+      <strong>Atención: hay documentos vencidos o próximos a vencer.</strong>
+      <span>Se avisa con hasta 30 días de anticipación. Revisa las fechas de vencimiento.</span>
+    </div>
+  <% } %>
+  <% if (documentos.length) { %>
+    <div class="officer-table-wrap">
+      <table>
+        <thead><tr><th>Documento</th><th>Fecha del documento</th><th>Vencimiento</th><th>Estado</th><th>Archivo</th></tr></thead>
+        <tbody>
+          <% documentos.forEach((documento) => { %>
+            <tr>
+              <td><%= documento.nombre %></td>
+              <td><%= documento.fecha_documento || 'Pendiente' %></td>
+              <td><%= documento.fecha_vencimiento || 'Pendiente' %></td>
+              <td><span class="status-pill <%= documento.alert ? 'document-expiry-alert' : '' %>"><%= documento.status %></span></td>
+              <td><a href="<%= documento.previewUrl %>" data-document-preview data-preview-type="<%= documento.archivo_tipo || '' %>"><%= documento.archivo_nombre || 'Vista previa' %></a></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p>Aún no se han adjuntado documentos a este expediente.</p>
+  <% } %>
+</section>

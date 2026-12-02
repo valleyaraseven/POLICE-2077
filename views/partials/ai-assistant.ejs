@@ -1,0 +1,41 @@
+<div class="ai-assistant" data-ai-assistant>
+  <section class="ai-assistant-card" id="ai-assistant-card" data-ai-assistant-card role="dialog" aria-modal="false" aria-labelledby="ai-assistant-title" hidden>
+    <header class="ai-assistant-header" data-ai-assistant-drag-handle tabindex="0" aria-label="Arrastra esta barra para mover el asistente">
+      <span class="ai-assistant-avatar">
+        <img src="/images/assistant-avatar.jpg" alt="Perfil del asistente">
+      </span>
+      <div class="ai-assistant-heading">
+        <h2 id="ai-assistant-title">Asistente virtual</h2>
+        <span><i aria-hidden="true" data-assistant-status-indicator></i><span data-assistant-status-label>Comprobando conexión...</span></span>
+      </div>
+      <button class="ai-assistant-close" type="button" data-ai-assistant-close aria-label="Cerrar asistente">×</button>
+    </header>
+
+    <div class="ai-assistant-messages" data-assistant-messages aria-label="Conversación" aria-live="polite" aria-relevant="additions">
+      <p class="ai-assistant-preview-note" data-assistant-status role="status">Verificando conexión segura con Gemini...</p>
+      <div class="ai-assistant-message ai-assistant-message-model">
+        <span class="ai-assistant-message-avatar">
+          <img src="/images/assistant-avatar.jpg" alt="Asistente virtual">
+        </span>
+        <p>Hola, soy la asistente virtual Ayane, para ayudar en lo que necesites. 👋</p>
+      </div>
+    </div>
+
+    <form class="ai-assistant-compose" data-assistant-form aria-label="Mensaje al asistente">
+      <textarea rows="1" maxlength="4000" disabled placeholder="Conectando con Gemini..." aria-label="Mensaje" data-assistant-input></textarea>
+      <button type="submit" disabled aria-label="Enviar mensaje" data-assistant-submit>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 16 7-16 7 3-7-3-7Zm3 7h13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+    <p class="ai-assistant-disclaimer">Según la consulta, se envían a Google Gemini nombres, cargos, datos laborales y módulos pendientes. No incluyas información confidencial.</p>
+  </section>
+
+  <button class="ai-assistant-launcher" type="button" data-ai-assistant-toggle aria-expanded="false" aria-controls="ai-assistant-card" aria-label="Abrir asistente virtual">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4.5 5.75A2.25 2.25 0 0 1 6.75 3.5h10.5A2.25 2.25 0 0 1 19.5 5.75v7.5a2.25 2.25 0 0 1-2.25 2.25h-6.1l-4.9 4v-4h-.5A2.25 2.25 0 0 1 3.5 13.25v-7.5Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M8 8.5h8M8 11.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+    <span>Asistente virtual</span>
+  </button>
+</div>
+<script src="/javascripts/ai-assistant.js?v=2"></script>

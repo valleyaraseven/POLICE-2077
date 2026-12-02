@@ -1,0 +1,46 @@
+<div
+  data-assistant-widget
+  data-endpoint="/api/chat"
+  data-assistant-name="Asistente"
+  data-welcome="Hola. ¿En qué puedo ayudarte?"
+>
+  <button
+    type="button"
+    data-chat-toggle
+    aria-expanded="false"
+    aria-controls="assistant-chat-panel"
+  >
+    Abrir asistente
+  </button>
+
+  <section
+    id="assistant-chat-panel"
+    data-chat-panel
+    role="dialog"
+    aria-label="Asistente"
+    hidden
+  >
+    <header class="assistant-widget-header">
+      <div>
+        <strong data-assistant-title>Asistente</strong>
+        <p>Escribe tu consulta y te ayudo.</p>
+      </div>
+      <button type="button" data-chat-close aria-label="Cerrar asistente">Cerrar</button>
+    </header>
+
+    <div data-chat-messages aria-live="polite" aria-relevant="additions"></div>
+
+    <form data-chat-form class="assistant-widget-composer">
+      <input
+        data-chat-input
+        type="text"
+        maxlength="4000"
+        autocomplete="off"
+        aria-label="Escribe tu mensaje"
+        placeholder="Escribe tu mensaje..."
+        required
+      />
+      <button type="submit" data-chat-submit>Enviar</button>
+    </form>
+  </section>
+</div>

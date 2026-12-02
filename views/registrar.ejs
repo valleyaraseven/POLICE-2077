@@ -1,0 +1,534 @@
+<% const supportedPreviewAccept = '.pdf,.jpg,.jpeg,.png,.gif,.webp,.bmp,.avif,.mp3,.m4a,.aac,.wav,.flac,.ogg,.oga,.webm,.mp4,.m4v,.ogv,.avi,.mkv,.mpeg,.mpg,.3gp,.mov,application/pdf,image/jpeg,image/png,image/gif,image/webp,image/bmp,image/avif,audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/flac,audio/ogg,audio/webm,video/mp4,video/webm,video/ogg,video/x-msvideo,video/x-matroska,video/mpeg,video/3gpp,video/quicktime'; %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261202">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/stylesheets/style.clean.css?v=register">
+  <link rel="stylesheet" href="/stylesheets/register.css?v=12">
+  <link rel="stylesheet" href="/stylesheets/ai-assistant.css?v=2">
+</head>
+<body>
+  <header class="register-header">
+    <a class="register-brand" href="/dashboard" aria-label="Volver al dashboard">
+      <span class="brand-mark"><img src="/images/police.png" alt="Escudo institucional"></span>
+      <span><strong>Registro institucional</strong><small>Alta de oficial</small></span>
+    </a>
+    <a class="back-link" href="/">← Volver al inicio</a>
+  </header>
+
+  <main class="register-page">
+    <section class="register-heading">
+      <div>
+        <span class="section-kicker">Nuevo expediente</span>
+        <h1>Registrar oficial</h1>
+        <p>Completa la información del funcionario en los módulos correspondientes.</p>
+      </div>
+      <div class="register-heading-actions">
+        <div class="registration-progress" data-registration-progress role="group" aria-label="Progreso del registro">
+          <div class="registration-progress-heading">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3.75h7.5L19 8.25v12A.75.75 0 0 1 18.25 21h-11a.75.75 0 0 1-.75-.75v-16a.5.5 0 0 1 .5-.5Z"/><path d="M14 4v5h5M9 13h6M9 17h6"/></svg>
+            <span>Progreso</span>
+            <strong data-registration-progress-value>0%</strong>
+            <button type="button" class="module-assistant-toggle" data-module-assistant-toggle aria-label="Ver módulos y campos pendientes" aria-expanded="false" aria-controls="module-assistant-panel" title="Ver módulos y campos pendientes">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.8 9a2.3 2.3 0 1 1 3.8 1.7c-1.1.9-1.6 1.2-1.6 2.8M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="registration-progress-track" role="progressbar" aria-label="Datos del registro completados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span data-registration-progress-bar></span>
+          </div>
+          <div class="module-assistant-panel" id="module-assistant-panel" data-module-assistant-panel hidden></div>
+        </div>
+        <button type="button" class="tour-guide-button" data-open-guide aria-label="Guía del registro" title="Guía del registro"><img src="/images/guide.svg" alt="" aria-hidden="true"></button>
+        <div class="draft-status"><span></span> Nuevo registro</div>
+      </div>
+    </section>
+
+    <div class="registration-layout">
+      <nav class="module-tabs" aria-label="Módulos del expediente">
+        <button class="module-tab active" type="button" data-module="personal"><span class="module-number">01</span><strong>Datos personales</strong></button>
+        <button class="module-tab" type="button" data-module="profesional" disabled><span class="module-number">02</span><strong>Datos profesionales</strong></button>
+        <button class="module-tab" type="button" data-module="academico" disabled><span class="module-number">03</span><strong>Datos académicos</strong></button>
+        <button class="module-tab" type="button" data-module="vulnerable" disabled><span class="module-number">04</span><strong>Condición vulnerable</strong></button>
+        <button class="module-tab" type="button" data-module="medica" disabled><span class="module-number">05</span><strong>Condición médica</strong></button>
+        <button class="module-tab" type="button" data-module="emergencia" disabled><span class="module-number">06</span><strong>Contacto emergencia</strong></button>
+      </nav>
+
+      <% const fixedAreaCodes = ['0212', '0241', '0243', '0244', '0245', '0246', '0247', '0248', '0249', '0251', '0252', '0253', '0254', '0255', '0256', '0257', '0258', '0259', '0261', '0262', '0263', '0264', '0265', '0266', '0267', '0268', '0271', '0272', '0273', '0274', '0275', '0276', '0277', '0278', '0281', '0282', '0283', '0284', '0285', '0286', '0287', '0288', '0289']; %>
+      <form class="registration-form" action="/registrar" method="post" enctype="multipart/form-data" data-official-form data-initial-module="personal">
+        <% if (error) { %><div class="form-notice form-notice-error" role="alert"><strong>No se pudo registrar el oficial.</strong><span><%= error %></span></div><% } %>
+        <div class="form-notice form-notice-info" role="note"><strong>Guarda primero los datos personales</strong><span>Al guardarlos se creará el expediente. Después podrás completar y guardar cada módulo; así tus datos quedarán asociados y aparecerán en Ver expedientes.</span></div>
+        <section class="form-module active" data-module="personal">
+          <div class="form-title"><span>01</span><div><h2>Datos personales</h2><p>Información básica y características del funcionario.</p></div></div>
+          <div class="form-grid">
+            <h3 class="form-topic-title">Identificación</h3>
+            <label>Cédula<input name="cedula" placeholder="V-00000000" inputmode="numeric" maxlength="10" required></label>
+            <label>Apellidos completos<input name="apellidos" placeholder="1.º y 2.º apellido" maxlength="120" autocomplete="family-name" data-letters-only required></label>
+            <label>Nombres completos<input name="nombres" placeholder="1.º y 2.º nombre" maxlength="120" autocomplete="given-name" data-letters-only required></label>
+            <label>Sexo<select name="sexo"><option value="">Seleccionar</option><option>Masculino</option><option>Femenino</option></select></label>
+            <label>Edad (automática)<input name="edad" type="number" min="0" readonly></label>
+            <label>Fecha de nacimiento<input name="fecha_nacimiento" type="date" data-birth-date></label>
+            <h3 class="form-topic-title">Lugar de nacimiento</h3>
+            <label class="span-2">Otra referencia del lugar<textarea name="lugar_nacimiento" rows="2"></textarea></label>
+            <%- include('partials/geography-fields', { prefix: 'nacimiento', label: 'Lugar de nacimiento', estados, selected: {} }) %>
+            <label>Archivo de partida (PDF o archivo multimedia compatible; máximo 10 MB)
+              <input name="partida_nacimiento_archivo" type="file" accept="<%= supportedPreviewAccept %>">
+            </label>
+            <h3 class="form-topic-title">Documentos e información civil</h3>
+            <label>Grupo sanguíneo<select name="grupo_sanguineo"><option value="">Seleccionar</option><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></label>
+            <label>Estado civil<select name="estado_civil"><option value="">Seleccionar</option><option>Soltero/a</option><option>Casado/a</option><option>Divorciado/a</option><option>Viudo/a</option></select></label>
+            <label>RIF<input name="rif" placeholder="V-00000000-" inputmode="numeric" maxlength="12"></label>
+            <label>Código del Carnet de la Patria<input name="carnet_patria_codigo" data-digits-only inputmode="numeric"></label>
+            <label>Serial del Carnet de la Patria<input name="carnet_patria_serial" data-digits-only inputmode="numeric"></label>
+            <label>Foto del frente del carnet (JPG o PNG, máximo 10 MB)
+              <input name="carnet_patria_frente" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+            </label>
+            <label>Foto del reverso del carnet (JPG o PNG, máximo 10 MB)
+              <input name="carnet_patria_reverso" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+            </label>
+            <h3 class="form-topic-title">Residencia y contacto</h3>
+            <label class="span-2">Dirección detallada (calle, casa u otra referencia)<textarea name="direccion_descripcion" rows="3" autocomplete="street-address"></textarea></label>
+            <%- include('partials/geography-fields', { prefix: 'direccion', label: 'Residencia', estados, selected: {} }) %>
+            <label>Correo<input name="correo" type="email" placeholder="usuario@gmail.com" pattern="[^@\s]+@gmail\.com" title="Ingresa un correo válido terminado en @gmail.com."></label>
+            <label>Teléfono móvil
+              <span class="phone-input-group phone-selector" data-operator-selector>
+                <input type="search" data-operator-search placeholder="Escribe o busca" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mobile-operator-options" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="Busca o escribe la operadora">
+                <div id="mobile-operator-options" class="geography-suggestions" role="listbox" hidden></div>
+                <select name="telefono_operadora" data-phone-prefix class="geography-value" tabindex="-1" aria-hidden="true">
+                  <option value="">Seleccionar operadora</option>
+                  <option value="0412">0412</option><option value="0422">0422</option><option value="0414">0414</option>
+                  <option value="0424">0424</option><option value="0416">0416</option><option value="0426">0426</option>
+                </select>
+                <input name="telefono_movil" type="tel" placeholder="1234567" maxlength="7" pattern="[0-9]{7}" data-phone-number data-digits-only inputmode="numeric" aria-label="Resto del número móvil" title="Ingresa los 7 dígitos del número móvil.">
+              </span>
+            </label>
+            <label>¿Tiene teléfono fijo?
+              <select name="telefono_fijo_tiene" data-fixed-phone-toggle required>
+                <option value="">Seleccionar</option>
+                <option value="no">No</option>
+                <option value="si">Sí</option>
+              </select>
+            </label>
+            <label data-fixed-phone-container hidden>Número de teléfono fijo
+              <span class="phone-input-group phone-selector" data-operator-selector>
+                <input type="search" data-operator-search placeholder="Escribe o busca" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="fixed-area-options" maxlength="4" inputmode="numeric" autocomplete="off" disabled aria-label="Busca o escribe el código de área">
+                <div id="fixed-area-options" class="geography-suggestions" role="listbox" hidden></div>
+                <select name="telefono_fijo_codigo" data-phone-prefix data-fixed-phone-number class="geography-value" tabindex="-1" aria-hidden="true" disabled>
+                  <option value="">Seleccionar código de área</option>
+                  <% fixedAreaCodes.forEach((code) => { %><option value="<%= code %>"><%= code %></option><% }); %>
+                </select>
+                <input name="telefono_fijo" data-phone-number data-digits-only inputmode="numeric" maxlength="7" pattern="[0-9]{7}" aria-label="Número fijo" disabled>
+              </span>
+            </label>
+            <h3 class="form-topic-title">Centro de votación</h3>
+            <label>Centro de votación<input name="centro_votacion"></label>
+            <%- include('partials/geography-fields', { prefix: 'centro_votacion', label: 'Ubicación del centro de votación', estados, selected: {} }) %>
+            <label class="span-2">Otra referencia<textarea name="centro_votacion_direccion" rows="2"></textarea></label>
+            <h3 class="form-topic-title">Tallas de uniforme</h3>
+            <label>¿Sistema de talla de zapato?
+              <select name="talla_zapato_sistema">
+                <option value="">Seleccionar sistema</option>
+                <option value="EU">EU</option>
+                <option value="EEUU">EEUU</option>
+              </select>
+            </label>
+            <label>Talla de zapato (numérica)
+              <input name="talla_zapato" type="number" min="0.5" step="any" inputmode="decimal" placeholder="Ej.: 40 o 9">
+            </label>
+            <label>Talla de camisa
+              <select name="talla_camisa">
+                <option value="">Seleccionar talla</option>
+                <option value="XS">XS</option>
+                <option value="S">S</option>
+                <option value="M">M</option>
+                <option value="L">L</option>
+                <option value="XL">XL</option>
+                <option value="XXL">XXL</option>
+                <option value="XXXL">XXXL</option>
+              </select>
+            </label>
+            <label>Talla de pantalón (numérica)
+              <input name="talla_pantalon" type="number" min="0.1" step="any" inputmode="decimal">
+            </label>
+            <label>Talla de cinturón (numérica)
+              <input name="talla_cinturon" type="number" min="0.1" step="any" inputmode="decimal">
+            </label>
+            <label>Talla de gorra<input name="talla_gorra" value="Talla Única" readonly></label>
+            <label>Estatura<input name="estatura" type="number" step="0.01"></label>
+            <label>Peso<input name="peso" type="number" step="0.01"></label>
+            <h3 class="form-topic-title">Características físicas</h3>
+            <label>Contextura corporal
+              <select name="contextura">
+                <option value="">Seleccionar contextura</option>
+                <option value="ECTOMORFO">Ectomorfo — complexión delgada y extremidades largas</option>
+                <option value="MESOMORFO">Mesomorfo — complexión atlética y musculosa</option>
+                <option value="ENDOMORFO">Endomorfo — complexión más ancha y tendencia a acumular grasa</option>
+              </select>
+            </label>
+            <label>Color de piel
+              <select name="tipo_piel">
+                <option value="">Seleccionar color de piel</option>
+                <option value="MUY CLARA">Muy clara</option>
+                <option value="CLARA">Clara</option>
+                <option value="TRIGUEÑA">Trigueña</option>
+                <option value="MORENA">Morena</option>
+                <option value="OSCURA">Oscura</option>
+                <option value="OTRO">Otro</option>
+              </select>
+            </label>
+            <label>Color de ojos
+              <select name="color_ojos">
+                <option value="">Seleccionar color de ojos</option>
+                <option value="MARRÓN">Marrón</option>
+                <option value="NEGRO">Negro</option>
+                <option value="AZUL">Azul</option>
+                <option value="VERDE">Verde</option>
+                <option value="MIEL">Miel</option>
+                <option value="GRIS">Gris</option>
+                <option value="OTRO">Otro</option>
+              </select>
+            </label>
+            <label>¿Tiene tatuajes?
+              <select name="tatuajes_tiene" data-condition-toggle="tatuajes" required>
+                <option value="">Seleccionar</option><option value="no">No</option><option value="si">Sí</option>
+              </select>
+            </label>
+            <label data-condition-details="tatuajes" hidden>Detalles de los tatuajes (cantidad y ubicación)
+              <textarea name="tatuajes" rows="2" data-condition-detail disabled></textarea>
+            </label>
+            <label>¿Tiene cicatrices?
+              <select name="cicatriz_tiene" data-condition-toggle="cicatriz" required>
+                <option value="">Seleccionar</option><option value="no">No</option><option value="si">Sí</option>
+              </select>
+            </label>
+            <label data-condition-details="cicatriz" hidden>Detalles de las cicatrices (cantidad y ubicación)
+              <textarea name="cicatriz" rows="2" data-condition-detail disabled></textarea>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-module" data-module="profesional">
+          <div class="form-title"><span>02</span><div><h2>Datos profesionales y académicos</h2><p>Carrera, formación, credenciales y trayectoria institucional.</p></div></div>
+          <div class="form-grid">
+            <h3 class="form-topic-title">Cargo y credenciales</h3>
+            <label>Rango<input name="rango"></label>
+            <label>Estatus actual
+              <select name="estatus_actual" required>
+                <option value="">Seleccionar estatus</option>
+                <option value="Activo">Activo</option>
+                <option value="Reposo">Reposo</option>
+                <option value="Vacaciones">Vacaciones</option>
+                <option value="Comisiones">Comisiones</option>
+              </select>
+            </label>
+            <label>Credencial única<input name="credencial_unica" placeholder="PMZ- (opcional)" data-credential-input data-progress-exclude inputmode="numeric" maxlength="16" pattern="^PMZ-[0-9]+$" title="Escribe PMZ- seguido solo de números."></label>
+            <h3 class="form-topic-title">Ingreso y trayectoria policial</h3>
+            <label>Documento de ingreso a la función policial (PDF, máximo 10 MB)
+              <input name="tiempo_funcion_policial_archivo" type="file" accept=".pdf,application/pdf">
+            </label>
+            <label>Fecha de ingreso a la función policial<input name="fecha_ingreso" type="date" data-start-date="funcion-policial"></label>
+            <label>Fecha de egreso de la función policial (si aplica)
+              <input name="fecha_egreso_funcion_policial" type="date" data-end-date="funcion-policial">
+            </label>
+            <label>Años en la función policial
+              <input name="anos_funcion_policial" type="number" min="0" step="1" inputmode="numeric" data-years-output="funcion-policial" placeholder="Ej.: 7" readonly>
+            </label>
+            <label class="span-2">Descripción del servicio en la función policial
+              <textarea name="tiempo_funcion_policial" rows="3"></textarea>
+            </label>
+            <h3 class="form-topic-title">Historial institucional</h3>
+            <label>¿Proviene de otra institución policial?
+              <select name="proviene_otra_institucion" data-condition-toggle="institucion-anterior" required>
+                <option value="">Seleccionar</option><option value="no">No</option><option value="si">Sí</option>
+              </select>
+            </label>
+            <label data-condition-details="institucion-anterior" hidden>Institución policial anterior
+              <input name="institucion_anterior" data-condition-detail data-letters-only disabled>
+            </label>
+            <label class="span-2" data-condition-details="institucion-anterior" hidden>Antecedentes en la institución anterior
+              <textarea name="antecedentes_institucion" rows="3" data-condition-detail disabled></textarea>
+            </label>
+            <label class="span-2" data-condition-details="institucion-anterior" hidden>Documento de respaldo de antecedentes (PDF, JPG o PNG)
+              <input name="antecedentes_institucion_archivo" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" data-condition-detail data-condition-optional disabled>
+            </label>
+            <h3 class="form-topic-title">Servicio en la administración pública</h3>
+            <label>Fecha de ingreso a la administración pública
+              <span class="service-date-fields">
+                <input name="fecha_ingreso_publica_display" type="text" inputmode="numeric" autocomplete="off" placeholder="DD/MM/AAAA" data-service-date-display aria-label="Fecha en formato día, mes y año">
+                <input type="date" data-service-date-picker aria-label="Selecciona la fecha con el calendario">
+                <input name="fecha_ingreso_publica" type="hidden" data-service-start>
+              </span>
+              <small>Escribe día, mes y año, o selecciónalos con el calendario.</small>
+            </label>
+            <label>Años de servicio<input name="anos_servicio_publico" type="number" min="0" step="1" inputmode="numeric" data-service-years placeholder="Ej.: 8" readonly></label>
+            <label>Adjuntar PDF o archivo multimedia compatible del carnet militar (máximo 10 MB)
+              <input name="formacion_militar_archivo" type="file" accept="<%= supportedPreviewAccept %>">
+            </label>
+            <label>Documentación de ingreso<input name="documentacion_ingreso"></label>
+            <h3 class="form-topic-title">Curso de formación policial</h3>
+            <label>Tiempo curso de formación<input name="tiempo_curso_formacion"></label>
+            <label>Fecha de ingreso al curso de formación
+              <input name="fecha_ingreso_curso_formacion" type="date" data-start-date="curso-formacion">
+            </label>
+            <label>Fecha de egreso del curso de formación (si aplica)
+              <input name="fecha_egreso_curso_formacion" type="date" data-end-date="curso-formacion">
+            </label>
+            <label>Años de curso de formación
+              <input name="anos_curso_formacion" type="number" min="0" step="1" inputmode="numeric" data-years-output="curso-formacion" placeholder="Ej.: 1" readonly>
+            </label>
+            <label>Adjuntar PDF del curso de formación (máximo 10 MB)
+              <input name="tiempo_curso_formacion_archivo" type="file" accept=".pdf,application/pdf">
+            </label>
+            <h3 class="form-topic-title">Otros cursos de formación</h3>
+            <label>¿Tienes otros cursos de formación?
+              <select name="cursos_adicionales_tiene" data-additional-courses-toggle required>
+                <option value="">Seleccionar</option>
+                <option value="no">No</option>
+                <option value="si">Sí</option>
+              </select>
+            </label>
+            <div class="span-2 additional-courses-fields" data-additional-courses-fields hidden>
+              <p>Agrega cada curso con sus fechas y el documento PDF. Puedes añadir hasta 10 cursos por vez.</p>
+              <div data-additional-course-list></div>
+              <button class="button-cancel" type="button" data-additional-course-add>Agregar curso</button>
+            </div>
+            <h3 class="form-topic-title">Expediente académico de carrera policial</h3>
+            <label>Fecha de ingreso según comunicado VISIPOL
+              <input name="fecha_ingreso_dicipol" type="date" required>
+            </label>
+            <label class="span-2">Comunicado de ingreso VISIPOL (PDF o archivo multimedia compatible; máximo 10 MB)
+              <input name="comunicado_dicipol" type="file" accept="<%= supportedPreviewAccept %>" required>
+            </label>
+            <label>Fecha del comunicado VISIPOL
+              <input name="comunicado_dicipol_fecha_documento" type="date" required>
+            </label>
+            <label>Vencimiento del comunicado VISIPOL
+              <input name="comunicado_dicipol_fecha_vencimiento" type="date" required>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-module" data-module="academico">
+          <div class="form-title"><span>03</span><div><h2>Datos académicos</h2><p>Nivel de estudio, títulos y trayectoria académica.</p></div></div>
+          <div class="form-grid">
+            <h3 class="form-topic-title">Nivel de estudio</h3>
+            <label>Nivel académico
+              <select name="nivel_academico" data-academic-level-toggle>
+                <option value="">Seleccionar nivel</option>
+                <option value="BACHILLER">Bachiller</option>
+                <option value="TSU">Técnico Superior Universitario (TSU)</option>
+                <option value="UNIVERSITARIO">Universitario</option>
+                <option value="POSGRADO">Posgrado</option>
+              </select>
+            </label>
+            <label data-academic-additional-toggle-container hidden>¿Tiene estudios adicionales al bachiller?
+              <select name="tiene_estudios_adicionales" data-academic-additional-toggle disabled>
+                <option value="">Seleccionar</option>
+                <option value="no">No</option>
+                <option value="si">Sí</option>
+              </select>
+            </label>
+            <div class="span-2 academic-details" data-academic-level-details hidden>
+              <div class="form-grid">
+                <h3 class="form-topic-title">Formación y título</h3>
+                <label>Grado académico<input name="grado_academico" data-academic-detail disabled></label>
+                <label>Título de formación<input name="titulo_formacion" data-academic-detail disabled></label>
+                <label>Especialidades<input name="especialidades" data-academic-detail disabled></label>
+                <label>Estatus de estudio
+                  <select name="estatus_estudio" data-academic-detail disabled>
+                    <option value="">Seleccionar estatus</option>
+                    <option value="EN CURSO">En curso</option>
+                    <option value="CULMINADO">Culminado</option>
+                    <option value="INCONCLUSO">Inconcluso</option>
+                  </select>
+                </label>
+                <label>Documento del título o formación (PDF, máximo 10 MB)
+                  <input name="titulo_formacion_archivo" type="file" accept=".pdf,application/pdf" data-academic-detail disabled>
+                </label>
+                <h3 class="form-topic-title">Institución y fechas</h3>
+                <label>Lugar de estudio<input name="lugar_estudio" data-academic-detail disabled></label>
+                <label>Nombre de la institución<input name="institucion" data-academic-detail disabled></label>
+                <label>Centro de formación<input name="centro_formacion" data-academic-detail disabled></label>
+                <label>Fecha de ingreso<input name="fecha_ingreso_academico" type="date" data-academic-detail data-start-date="academico" disabled></label>
+                <label>Fecha de egreso (si aplica)<input name="fecha_egreso_academico" type="date" data-academic-detail data-end-date="academico" disabled></label>
+                <label>Años de formación académica
+                  <input name="anos_formacion_academica" type="number" min="0" step="1" inputmode="numeric" data-academic-detail data-years-output="academico" placeholder="Ej.: 5" readonly disabled>
+                </label>
+                <h3 class="form-topic-title">Carreras adicionales</h3>
+                <label>¿Tiene otra carrera académica?
+                  <select name="tiene_segunda_carrera" data-condition-toggle="segunda-carrera" data-academic-detail disabled>
+                    <option value="">Seleccionar</option>
+                    <option value="no">No</option>
+                    <option value="si">Sí</option>
+                  </select>
+                </label>
+                <label data-condition-details="segunda-carrera" hidden>Nombre de la carrera adicional
+                  <input name="segunda_carrera" data-condition-detail disabled>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-module" data-module="vulnerable">
+          <div class="form-title"><span>04</span><div><h2>Condición vulnerable</h2><p>Información de vivienda y núcleo familiar.</p></div></div>
+          <div class="form-grid">
+            <h3 class="form-topic-title">Vivienda</h3>
+            <label>Área<select name="area"><option>Troncal</option><option>Urbana</option><option>Vial</option></select></label>
+            <label>Tipo de vivienda
+              <select name="tipo_vivienda">
+                <option value="">Seleccionar tipo</option>
+                <option value="PROPIA">Propia</option>
+                <option value="ALQUILADA">Alquilada</option>
+                <option value="FAMILIAR">Familiar</option>
+                <option value="CEDIDA">Cedida</option>
+                <option value="PRESTADA">Prestada</option>
+                <option value="ASIGNADA">Asignada</option>
+                <option value="OTRA">Otra</option>
+              </select>
+            </label>
+            <label>Gravedad del inmueble
+              <select name="gravedad_inmueble">
+                <option value="">Seleccionar condición</option>
+                <option value="DETERIORADO">Deteriorado</option>
+                <option value="ALTO RIESGO">Alto riesgo</option>
+              </select>
+            </label>
+            <label>Núcleos familiares (ej.: 2)<input name="nucleos_familiares" type="number" min="0" step="1" inputmode="numeric" placeholder="Ej.: 2"></label>
+            <h3 class="form-topic-title">Núcleo familiar y personas a cargo</h3>
+            <label>Personas en la vivienda (ej.: 5)<input name="personas_vivienda" type="number" min="0" step="1" inputmode="numeric" placeholder="Ej.: 5"></label>
+            <label>¿Tiene hijos?
+              <select name="tiene_hijos" data-count-toggle="hijos" required>
+                <option value="">Seleccionar</option><option value="no">No</option><option value="si">Sí</option>
+              </select>
+            </label>
+            <label data-count-details="hijos" hidden>Cantidad de hijos
+              <input name="cantidad_hijos" type="number" min="1" step="1" inputmode="numeric" data-count-field disabled>
+            </label>
+            <label>¿Tiene personas mayores a su cargo?
+              <select name="tiene_mayores_cargo" data-count-toggle="mayores-cargo" required>
+                <option value="">Seleccionar</option><option value="no">No</option><option value="si">Sí</option>
+              </select>
+            </label>
+            <label data-count-details="mayores-cargo" hidden>Cantidad de personas mayores a su cargo
+              <input name="mayores_cargo" type="number" min="1" step="1" inputmode="numeric" data-count-field disabled>
+            </label>
+            <label>¿Tiene personas con condiciones médicas a su cargo?
+              <select name="tiene_personas_condicion_medica" data-count-toggle="condicion-medica" required>
+                <option value="">Seleccionar</option><option value="no">No</option><option value="si">Sí</option>
+              </select>
+            </label>
+            <label data-count-details="condicion-medica" hidden>Cantidad de personas con condiciones médicas
+              <input name="personas_condicion_medica" type="number" min="1" step="1" inputmode="numeric" data-count-field disabled>
+              <span>Describe sus condiciones médicas</span>
+              <textarea name="descripcion_condiciones_medicas_cargo" rows="4" maxlength="1000" placeholder="Ej.: una persona con hipertensión y otra con diabetes" data-count-field disabled></textarea>
+            </label>
+            <label class="span-2">Breve reseña de amenazas<textarea name="resena_amenaza" rows="4"></textarea></label>
+          </div>
+        </section>
+
+        <section class="form-module" data-module="medica">
+          <div class="form-title"><span>05</span><div><h2>Condición médica</h2><p>Información médica declarada por el funcionario.</p></div></div>
+          <div class="form-grid">
+            <h3 class="form-topic-title">Información de salud</h3>
+            <label class="span-2">Patología médica<textarea name="patologia_medica" rows="5"></textarea></label>
+            <label class="span-2">Alergias a medicamentos o alimentos<textarea name="alergias" rows="5"></textarea></label>
+          </div>
+        </section>
+
+        <section class="form-module" data-module="emergencia">
+          <div class="form-title"><span>06</span><div><h2>Contacto de emergencia</h2><p>Persona a contactar ante una emergencia.</p></div></div>
+          <div class="form-grid">
+            <h3 class="form-topic-title">Datos del contacto</h3>
+            <label class="span-2">Nombres y apellidos del familiar<input name="contacto_nombre" data-letters-only></label>
+            <%- include('partials/geography-fields', { prefix: 'contacto', label: 'Ubicación', estados, selected: {} }) %>
+            <label class="span-2">Otra referencia<textarea name="contacto_direccion" rows="3"></textarea></label>
+            <label>Teléfono del contacto
+              <span class="phone-input-group phone-selector" data-operator-selector>
+                <input type="search" data-operator-search placeholder="Escribe o busca" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="contact-operator-options" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="Escribe o busca la operadora del contacto">
+                <div id="contact-operator-options" class="geography-suggestions" role="listbox" hidden></div>
+                <select name="contacto_telefono_operadora" data-phone-prefix class="geography-value" tabindex="-1" aria-hidden="true">
+                  <option value="">Seleccionar operadora</option>
+                  <option value="0412">0412</option><option value="0422">0422</option><option value="0414">0414</option>
+                  <option value="0424">0424</option><option value="0416">0416</option><option value="0426">0426</option>
+                </select>
+                <input name="contacto_telefono" data-phone-number data-digits-only inputmode="numeric" maxlength="7" pattern="[0-9]{7}" placeholder="1234567" aria-label="Resto del teléfono">
+              </span>
+            </label>
+            <label>Parentesco<input name="contacto_parentesco" data-letters-only></label>
+            <h3 class="form-topic-title">Contactos adicionales</h3>
+            <label>¿Deseas agregar otros contactos de emergencia?
+              <select name="contactos_adicionales_tiene" data-additional-emergency-toggle required>
+                <option value="">Seleccionar</option>
+                <option value="no" <%= contactosAdicionalesTiene === 'no' ? 'selected' : '' %>>No</option>
+                <option value="si" <%= contactosAdicionalesTiene === 'si' ? 'selected' : '' %>>Sí</option>
+              </select>
+            </label>
+            <button class="button-cancel" type="button" data-additional-emergency-add>Agregar contacto</button>
+            <div class="span-2 additional-courses-fields" data-additional-emergency-fields hidden>
+              <div data-additional-emergency-list>
+                <% (contactosAdicionales || []).forEach((contacto, index) => { %><%- include('partials/additional-emergency-contact', { contacto: Object.assign({}, contacto, { selectorId: index }), contactoActivo: contactosAdicionalesTiene === 'si' }) %><% }); %>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <template data-additional-course-template>
+          <div class="additional-course-card">
+            <div class="additional-course-heading">
+              <strong>Curso adicional</strong>
+              <button class="button-cancel" type="button" data-additional-course-remove>Quitar</button>
+            </div>
+            <div class="form-grid">
+              <label>Nombre del curso
+                <input name="curso_adicional_nombre" maxlength="120" data-additional-course-field>
+              </label>
+              <label>Fecha de ingreso
+                <input name="curso_adicional_fecha_ingreso" type="date" data-additional-course-field data-additional-start>
+              </label>
+              <label>Fecha de egreso
+                <input name="curso_adicional_fecha_egreso" type="date" data-additional-course-field data-additional-end>
+              </label>
+              <label>Documento del curso (PDF, máximo 10 MB)
+                <input name="curso_adicional_archivo" type="file" accept=".pdf,application/pdf" data-additional-course-file>
+              </label>
+            </div>
+          </div>
+        </template>
+        <template data-additional-emergency-template>
+          <%- include('partials/additional-emergency-contact', { contacto: { selectorId: 'nuevo' }, contactoActivo: false }) %>
+        </template>
+
+        <div class="form-actions">
+          <button class="button-cancel" type="reset">Limpiar formulario</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll('.module-tab');
+    const modules = document.querySelectorAll('.form-module');
+    const activateModule = (module) => {
+      tabs.forEach((item) => item.classList.toggle('active', item.dataset.module === module.dataset.module));
+      modules.forEach((item) => item.classList.toggle('active', item === module));
+    };
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      const module = document.querySelector(`.form-module[data-module="${tab.dataset.module}"]`);
+      if (module) activateModule(module);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
+    document.querySelector('.registration-form')?.addEventListener('invalid', (event) => {
+      const module = event.target.closest('.form-module');
+      if (module && !module.classList.contains('active')) activateModule(module);
+    }, true);
+  </script>
+  <script src="/javascripts/address-selector.js?v=6"></script>
+  <script src="/javascripts/oficial-form.js?v=35"></script>
+  <script src="/javascripts/emergency-contacts.js?v=4"></script>
+  <script src="/javascripts/product-tour.js?v=1"></script>
+  <%- include('partials/ai-assistant') %>
+</body>
+</html>

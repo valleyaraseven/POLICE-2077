@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261202">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/stylesheets/style.clean.css?v=admin">
+  <link rel="stylesheet" href="/stylesheets/listado.css?v=2">
+  <link rel="stylesheet" href="/stylesheets/ai-assistant.css?v=2">
+</head>
+<body class="data-page">
+  <header class="data-header">
+    <a href="/dashboard" class="data-brand"><span class="brand-mark"><img src="/images/police.png" alt="Escudo institucional"></span><span><strong>Sistema institucional</strong><small>Registros incompletos</small></span></a>
+    <a href="/registrar" class="data-back">← Volver a registrar</a>
+  </header>
+  <main class="data-main">
+    <section class="data-heading">
+      <div><span>REGISTROS POR COMPLETAR</span><h1>Registros incompletos</h1><p>Oficiales cuyo expediente todavía necesita información.</p></div>
+      <div class="admin-heading-actions"><button type="button" class="tour-guide-button" data-open-guide aria-label="Guía de registros incompletos" title="Guía de registros incompletos"><img src="/images/guide.svg" alt="" aria-hidden="true"></button></div>
+      <span class="status-pill pending-status"><%= pendientes.length %> pendientes</span>
+    </section>
+    <form class="search-panel" method="get" role="search">
+      <input type="search" name="q" value="<%= search || '' %>" placeholder="Buscar por cédula, nombre o apellido" aria-label="Buscar registros incompletos">
+      <button type="submit">Buscar</button>
+    </form>
+
+    <% if (!pendientes.length) { %>
+      <div class="empty-state"><strong><%= search ? 'No se encontraron registros incompletos' : 'No hay registros incompletos' %></strong><p><%= search ? 'Prueba con otra cédula o nombre.' : 'Todos los oficiales tienen los módulos principales completos.' %></p></div>
+    <% } else { %>
+      <div class="officer-grid">
+        <% pendientes.forEach((oficial) => { %>
+          <article class="officer-admin-card pending-card">
+            <div class="officer-avatar"><%= oficial.nombres.charAt(0) %><%= oficial.apellidos.charAt(0) %></div>
+            <div>
+              <span class="status-pill pending-status">Pendiente</span>
+              <h2><%= oficial.nombres %> <%= oficial.apellidos %></h2>
+              <p><%= oficial.cedula %> · <%= oficial.rango || 'Rango sin asignar' %></p>
+              <p class="pending-modules">Falta: <%= oficial.pendingModules.join(', ') %></p>
+              <p class="pending-modules">Expediente: <%= oficial.completitud %>% completo</p>
+            </div>
+            <a href="/administrar/<%= oficial.id %>" class="edit-action">Completar registro →</a>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </main>
+  <script src="/javascripts/product-tour.js?v=1"></script>
+  <%- include('partials/ai-assistant') %>
+</body>
+</html>

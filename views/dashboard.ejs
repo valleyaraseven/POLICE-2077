@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261202">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/stylesheets/dashboard.css?v=dark-background">
+  <link rel="stylesheet" href="/stylesheets/ai-assistant.css?v=2">
+</head>
+<body class="dashboard-body">
+  <div class="dashboard-shell">
+    <aside class="sidebar">
+      <a class="brand-box" href="/dashboard" aria-label="Ir al dashboard">
+        <div class="brand-mark"><img src="/images/police.png" alt="Escudo institucional"></div>
+        <div class="brand-copy">
+          <strong>Sistema Institucional</strong>
+          <small>Dashboard</small>
+        </div>
+      </a>
+
+      <nav class="side-nav" aria-label="Navegación principal">
+        <a class="nav-item" href="/expedientes">
+          <span>Expedientes</span>
+        </a>
+        <a class="nav-item" href="/registrar">
+          <span>Registrar</span>
+        </a>
+        <a class="nav-item" href="/administrar">
+          <span>Administrar</span>
+        </a>
+      </nav>
+
+      <div class="user-box">
+        <div class="user-avatar"><%= user.nombre.charAt(0).toUpperCase() %></div>
+        <div>
+          <strong><%= user.nombre %></strong>
+          <small><%= user.rol %></small>
+        </div>
+      </div>
+
+      <a class="logout-link" href="/logout">Cerrar sesión</a>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">Panel</span>
+          <h1>Dashboard</h1>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="notification-button guide-button" type="button" data-open-guide aria-label="Guía del sistema" title="Guía del sistema">
+            <img src="/images/guide.svg" alt="" aria-hidden="true">
+          </button>
+          <div class="notification-widget">
+            <button class="notification-button" type="button" aria-label="Ver notificaciones" aria-expanded="false" aria-controls="notification-panel" title="Notificaciones">
+              <img src="<%= notificationCount > 0 ? '/images/notipendiente.svg' : '/images/noti1.svg' %>" alt="" aria-hidden="true">
+              <% if (notificationCount > 0) { %>
+                <span class="notification-count"><%= notificationCount %></span>
+              <% } %>
+            </button>
+            <div class="notification-panel" id="notification-panel" hidden>
+              <div class="notification-panel-header">
+                <h3>Notificaciones</h3>
+                <a href="/administrar/pendientes">Ver todas</a>
+              </div>
+              <% if (notificationCount > 0) { %>
+                <div class="notification-list">
+                  <% notificationOfficers.forEach((oficial) => { %>
+                    <a class="notification-item" href="/administrar/<%= oficial.id %>">
+                      <span class="notification-avatar"><%= oficial.nombres.charAt(0) %><%= oficial.apellidos.charAt(0) %></span>
+                      <span class="notification-copy">
+                        <strong>Expediente incompleto</strong>
+                        <span><%= oficial.nombres %> <%= oficial.apellidos %></span>
+                        <small>Falta: <%= oficial.pendingModules.join(', ') %></small>
+                      </span>
+                    </a>
+                  <% }) %>
+                </div>
+              <% } else { %>
+                <div class="notification-empty">No tienes registros pendientes.</div>
+              <% } %>
+            </div>
+          </div>
+          <a class="btn btn-outline" href="/expedientes">Ver expedientes</a>
+          <a class="btn btn-primary" href="/registrar">+ Nuevo oficial</a>
+        </div>
+      </header>
+
+      <section class="welcome-panel">
+        <div>
+          <span class="eyebrow">Resumen institucional</span>
+          <h2>Bienvenido, <%= user.nombre %></h2>
+          <p>Administra oficiales, expedientes y registros desde un panel centralizado.</p>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card stat-card--green">
+          <div class="stat-icon">👥</div>
+          <div>
+            <span>Oficiales</span>
+            <strong><%= totalOficiales %></strong>
+          </div>
+        </article>
+
+        <article class="stat-card stat-card--blue">
+          <a class="inactive-stat-link" href="/expedientes/activos" aria-label="Ver oficiales activos">
+            <div class="stat-icon">✅</div>
+            <div>
+              <span>Activos</span>
+              <strong><%= activos %></strong>
+            </div>
+          </a>
+        </article>
+
+        <article class="stat-card stat-card--amber">
+          <a class="inactive-stat-link" href="/expedientes/inactivos" aria-label="Ver oficiales en reposo, vacaciones o comisiones">
+            <div class="stat-icon">⏳</div>
+            <div>
+              <span>Reposo, vacaciones o comisiones</span>
+              <strong><%= pendientes %></strong>
+            </div>
+          </a>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel-panel">
+          <div class="panel-header">
+            <h3>Expedientes recientes</h3>
+          </div>
+
+          <% if (recientes.length === 0) { %>
+            <p class="empty-state">No hay expedientes registrados todavía.</p>
+          <% } else { %>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Cédula</th>
+                    <th>Rango</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% recientes.forEach((oficial) => { %>
+                    <tr>
+                      <td><%= oficial.nombres %> <%= oficial.apellidos %></td>
+                      <td><%= oficial.cedula %></td>
+                      <td><%= oficial.rango || 'Sin asignar' %></td>
+                      <td><span class="status-pill"><%= oficial.estatus_actual || 'Pendiente de completar' %></span></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </article>
+
+        <article class="panel-panel quick-panel">
+          <div class="panel-header">
+            <h3>Acciones rápidas</h3>
+          </div>
+          <div class="quick-links">
+            <a href="/registrar">Registrar nuevo oficial</a>
+            <a href="/expedientes">Consultar expedientes</a>
+            <a href="/administrar">Administrar registros</a>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+  <div class="tour-overlay" data-tour-overlay hidden>
+    <div class="tour-highlight" data-tour-highlight hidden></div>
+    <aside class="tour-card" data-tour-card role="dialog" aria-modal="true" aria-labelledby="tour-title">
+      <div class="tour-progress"><span data-tour-progress></span></div>
+      <div class="tour-content">
+        <span class="tour-step" data-tour-step>1 de 5</span>
+        <h2 id="tour-title" data-tour-title>Bienvenido al sistema</h2>
+        <p data-tour-description>Recorre las funciones principales del panel.</p>
+      </div>
+      <div class="tour-actions">
+        <button type="button" class="tour-button tour-button-secondary" data-tour-skip>Salir</button>
+        <div>
+          <button type="button" class="tour-button tour-button-secondary" data-tour-prev>Anterior</button>
+          <button type="button" class="tour-button tour-button-primary" data-tour-next>Siguiente</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <script>
+    const notificationWidget = document.querySelector('.notification-widget');
+    const notificationButton = notificationWidget?.querySelector('.notification-button');
+    const notificationPanel = notificationWidget?.querySelector('.notification-panel');
+
+    const closeNotifications = () => {
+      if (!notificationPanel || !notificationButton) return;
+      notificationPanel.hidden = true;
+      notificationButton.setAttribute('aria-expanded', 'false');
+    };
+
+    notificationButton?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (!notificationPanel) return;
+      const isOpen = !notificationPanel.hidden;
+      notificationPanel.hidden = isOpen;
+      notificationButton.setAttribute('aria-expanded', String(!isOpen));
+    });
+
+    document.addEventListener('click', (event) => {
+      if (notificationWidget && !notificationWidget.contains(event.target)) closeNotifications();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeNotifications();
+      }
+    });
+  </script>
+  <script src="/javascripts/product-tour.js?v=1"></script>
+  <%- include('partials/ai-assistant') %>
+</body>
+</html>

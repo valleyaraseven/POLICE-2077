@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261202">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/stylesheets/style.clean.css?v=admin">
+  <link rel="stylesheet" href="/stylesheets/listado.css?v=2">
+  <link rel="stylesheet" href="/stylesheets/delete-confirmation.css?v=1">
+  <link rel="stylesheet" href="/stylesheets/admin-toast.css?v=1">
+  <link rel="stylesheet" href="/stylesheets/ai-assistant.css?v=2">
+</head>
+<body class="data-page">
+  <header class="data-header"><a href="/dashboard" class="data-brand"><span class="brand-mark"><img src="/images/police.png" alt="Escudo institucional"></span><span><strong>Sistema institucional</strong><small>Administración</small></span></a><a href="/" class="data-back">← Inicio</a></header>
+  <main class="data-main">
+    <section class="data-heading">
+      <div><span>GESTIÓN DE REGISTROS</span><h1>Administrar datos</h1><p>Selecciona un oficial para consultar y modificar sus datos.</p></div>
+      <div class="admin-heading-actions">
+        <button type="button" class="tour-guide-button" data-open-guide aria-label="Guía de administración" title="Guía de administración"><img src="/images/guide.svg" alt="" aria-hidden="true"></button>
+        <a class="pending-register-action" href="/administrar/pendientes"><span>↓</span> Ver registros incompletos</a>
+        <a class="primary-action" href="/registrar">+ Nuevo oficial</a>
+      </div>
+    </section>
+    <% if (typeof adminNotice !== 'undefined' && adminNotice) { %>
+      <div class="admin-toast admin-toast-<%= adminNotice.type === 'error' ? 'error' : 'success' %>" data-admin-toast role="<%= adminNotice.type === 'error' ? 'alert' : 'status' %>">
+        <span class="admin-toast-indicator" aria-hidden="true"><%= adminNotice.type === 'error' ? '!' : '✓' %></span>
+        <span><%= adminNotice.message %></span>
+        <button type="button" data-admin-toast-close aria-label="Cerrar notificación">×</button>
+      </div>
+    <% } %>
+    <form class="search-panel" method="get" role="search">
+      <% if (filtro !== 'todos') { %><input type="hidden" name="estado" value="<%= filtro %>"><% } %>
+      <input type="search" name="q" data-officer-search value="<%= search || '' %>" placeholder="Buscar por cédula, nombre o apellido" aria-label="Buscar oficiales">
+      <button type="submit">Buscar</button>
+    </form>
+    <div class="admin-summary-row">
+      <div class="admin-summary" data-admin-summary><strong><%= oficiales.length %></strong><span><%= filtro === 'todos' ? 'oficiales registrados' : 'oficiales filtrados' %></span></div>
+      <div class="admin-summary admin-summary-warning"><strong><%= registrosPendientes %></strong><span>registros incompletos</span></div>
+    </div>
+    <div class="inactive-filter-list" aria-label="Filtrar oficiales por estado">
+      <a href="/administrar" data-admin-filter class="inactive-filter <%= filtro === 'todos' ? 'active' : '' %>">Todos <span><%= totalTodos %></span></a>
+      <a href="/administrar?estado=activos" data-admin-filter class="inactive-filter <%= filtro === 'activos' ? 'active' : '' %>">Activos <span><%= totalActivos %></span></a>
+      <a href="/administrar?estado=reposo" data-admin-filter class="inactive-filter <%= filtro === 'reposo' ? 'active' : '' %>">Reposo <span><%= totalReposo %></span></a>
+      <a href="/administrar?estado=vacaciones" data-admin-filter class="inactive-filter <%= filtro === 'vacaciones' ? 'active' : '' %>">Vacaciones <span><%= totalVacaciones %></span></a>
+      <a href="/administrar?estado=comisiones" data-admin-filter class="inactive-filter <%= filtro === 'comisiones' ? 'active' : '' %>">Comisiones <span><%= totalComisiones %></span></a>
+    </div>
+    <div data-admin-results>
+    <% if (oficiales.length === 0) { %>
+      <div class="empty-state"><strong><%= search ? 'No se encontraron oficiales' : 'No hay registros para administrar' %></strong><p><%= search ? 'Prueba con otra cédula o nombre.' : 'Prueba otro filtro o crea un nuevo oficial.' %></p></div>
+    <% } else { %>
+      <div class="officer-grid">
+        <% oficiales.forEach((oficial) => { %>
+          <article class="officer-admin-card">
+            <div class="officer-avatar"><%= oficial.nombres.charAt(0) %><%= oficial.apellidos.charAt(0) %></div>
+            <div>
+              <span class="status-pill"><%= oficial.estatus_actual || 'Pendiente de completar' %></span>
+              <h2><%= oficial.nombres %> <%= oficial.apellidos %></h2>
+              <p><%= oficial.cedula %> · <%= oficial.rango || 'Rango sin asignar' %></p>
+            </div>
+            <div class="admin-card-actions">
+              <a href="/administrar/<%= oficial.id %>?ver=1" class="view-action" aria-label="Ver datos de <%= oficial.nombres %> <%= oficial.apellidos %>" title="Ver datos"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <form action="/administrar/<%= oficial.id %>/eliminar" method="post" class="delete-official-form">
+                <button type="submit" class="delete-action" aria-label="Eliminar a <%= oficial.nombres %> <%= oficial.apellidos %>" title="Eliminar oficial">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6m5 4v6m4-6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>Eliminar</span>
+                </button>
+              </form>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+    </div>
+  </main>
+  <dialog class="delete-confirmation" data-delete-dialog aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description">
+    <div class="delete-confirmation-card">
+      <div class="delete-confirmation-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="27" height="27"><path d="M12 3 2.8 19h18.4L12 3Zm0 5.2v5.3m0 2.8v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="delete-confirmation-eyebrow">Acción permanente</span>
+      <h2 id="delete-dialog-title">¿Eliminar este oficial?</h2>
+      <p class="delete-confirmation-subject" data-delete-official-name></p>
+      <p id="delete-dialog-description" class="delete-confirmation-description">Se eliminarán el registro del oficial y todos sus datos asociados. Esta acción no se puede deshacer.</p>
+      <div class="delete-confirmation-actions">
+        <button type="button" class="delete-confirmation-cancel" data-delete-cancel>Cancelar</button>
+        <button type="button" class="delete-confirmation-submit" data-delete-confirm>Eliminar oficial</button>
+      </div>
+    </div>
+  </dialog>
+  <script>
+    const adminFilterLinks = [...document.querySelectorAll('[data-admin-filter]')];
+    const adminResults = document.querySelector('[data-admin-results]');
+    const adminSummary = document.querySelector('[data-admin-summary]');
+    const adminSearch = document.querySelector('[data-officer-search]');
+    const adminToast = document.querySelector('[data-admin-toast]');
+    if (adminToast) {
+      const dismissToast = () => {
+        adminToast.classList.add('is-hidden');
+        window.setTimeout(() => adminToast.remove(), 220);
+      };
+      adminToast.querySelector('[data-admin-toast-close]').addEventListener('click', dismissToast);
+      window.setTimeout(dismissToast, 4500);
+    }
+
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    })[char]);
+
+    const firstLetters = (oficial) => `${String(oficial.nombres || '').charAt(0)}${String(oficial.apellidos || '').charAt(0)}`.toUpperCase();
+
+    const renderCards = (oficiales) => {
+      if (!oficiales.length) {
+        const hasSearch = Boolean(adminSearch?.value.trim());
+        return `<div class="empty-state"><strong>${hasSearch ? 'No se encontraron oficiales' : 'No hay registros con este estado'}</strong><p>${hasSearch ? 'Prueba con otra cédula o nombre.' : 'Prueba otro filtro o crea un nuevo oficial.'}</p></div>`;
+      }
+      return `<div class="officer-grid">${oficiales.map((oficial) => `
+        <article class="officer-admin-card">
+          <div class="officer-avatar">${escapeHtml(firstLetters(oficial))}</div>
+          <div>
+            <span class="status-pill">${escapeHtml(oficial.estatus_actual || 'Pendiente de completar')}</span>
+            <h2>${escapeHtml(oficial.nombres)} ${escapeHtml(oficial.apellidos)}</h2>
+            <p>${escapeHtml(oficial.cedula)} · ${escapeHtml(oficial.rango || 'Rango sin asignar')}</p>
+          </div>
+          <div class="admin-card-actions">
+            <a href="/administrar/${encodeURIComponent(oficial.id)}?ver=1" class="view-action" aria-label="Ver datos del oficial" title="Ver datos"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <form action="/administrar/${encodeURIComponent(oficial.id)}/eliminar" method="post" class="delete-official-form">
+              <button type="submit" class="delete-action" aria-label="Eliminar oficial" title="Eliminar oficial">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6m5 4v6m4-6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Eliminar</span>
+              </button>
+            </form>
+          </div>
+        </article>`).join('')}</div>`;
+    };
+
+    const loadAdminFilter = async (link) => {
+      if (!adminResults || adminFilterLinks.includes(link) === false) return;
+      const url = new URL(link.href, window.location.origin);
+      const estado = url.searchParams.get('estado') || 'todos';
+      const search = adminSearch?.value.trim() || '';
+      const filterUrl = new URL('/administrar/filtro', window.location.origin);
+      filterUrl.searchParams.set('estado', estado);
+      if (search) filterUrl.searchParams.set('q', search);
+      const stateUrl = new URL('/administrar', window.location.origin);
+      if (estado !== 'todos') stateUrl.searchParams.set('estado', estado);
+      if (search) stateUrl.searchParams.set('q', search);
+
+      adminFilterLinks.forEach((item) => item.classList.toggle('active', item === link));
+      adminResults.classList.add('is-loading');
+
+      try {
+        const response = await fetch(filterUrl, {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error('No se pudo cargar el filtro');
+
+        const count = data.oficiales.length;
+        adminSummary.innerHTML = `<strong>${count}</strong><span>${estado === 'todos' ? 'oficiales registrados' : 'oficiales filtrados'}</span>`;
+        adminResults.innerHTML = renderCards(data.oficiales);
+
+        adminFilterLinks.forEach((item) => {
+          const itemEstado = new URL(item.href, window.location.origin).searchParams.get('estado') || 'todos';
+          const countForState = data.totales[itemEstado === 'todos' ? 'todos' : itemEstado];
+          const countBadge = item.querySelector('span');
+          if (countBadge) countBadge.textContent = countForState ?? 0;
+        });
+
+        history.pushState({ estado, q: search }, '', stateUrl.pathname + stateUrl.search);
+      } catch (error) {
+        window.location.assign(stateUrl.href);
+      } finally {
+        adminResults.classList.remove('is-loading');
+      }
+    };
+
+    const deleteDialog = document.querySelector('[data-delete-dialog]');
+    const deleteOfficialName = deleteDialog.querySelector('[data-delete-official-name]');
+    const deleteCancelButton = deleteDialog.querySelector('[data-delete-cancel]');
+    const deleteConfirmButton = deleteDialog.querySelector('[data-delete-confirm]');
+    let pendingDeleteForm = null;
+    let deleteTrigger = null;
+    let confirmedDeleteForm = null;
+
+    document.addEventListener('submit', (event) => {
+      if (!(event.target instanceof HTMLFormElement)
+        || !event.target.matches('.delete-official-form')) return;
+      if (confirmedDeleteForm === event.target) {
+        confirmedDeleteForm = null;
+        return;
+      }
+
+      event.preventDefault();
+      pendingDeleteForm = event.target;
+      deleteTrigger = pendingDeleteForm.querySelector('button[type="submit"]');
+      const card = pendingDeleteForm.closest('.officer-admin-card');
+      const name = card?.querySelector('h2')?.textContent.trim() || 'Oficial seleccionado';
+      const details = card?.querySelector('p')?.textContent.trim();
+      deleteOfficialName.textContent = details ? `${name} · ${details}` : name;
+      deleteDialog.showModal();
+      deleteCancelButton.focus();
+    });
+
+    deleteCancelButton.addEventListener('click', () => deleteDialog.close());
+    deleteConfirmButton.addEventListener('click', () => {
+      if (!pendingDeleteForm) return;
+      const form = pendingDeleteForm;
+      pendingDeleteForm = null;
+      confirmedDeleteForm = form;
+      deleteDialog.close();
+      form.requestSubmit();
+    });
+
+    deleteDialog.addEventListener('click', (event) => {
+      if (event.target === deleteDialog) deleteDialog.close();
+    });
+    deleteDialog.addEventListener('close', () => {
+      pendingDeleteForm = null;
+      deleteTrigger?.focus();
+    });
+
+    adminFilterLinks.forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        loadAdminFilter(link);
+      });
+    });
+
+    window.addEventListener('popstate', () => window.location.reload());
+  </script>
+  <script src="/javascripts/product-tour.js?v=3"></script>
+  <%- include('partials/ai-assistant') %>
+</body>
+</html>

@@ -1,0 +1,122 @@
+.delete-confirmation {
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  overflow: visible;
+  color: #233149;
+  background: transparent;
+  border: 0;
+}
+
+.delete-confirmation::backdrop {
+  background: rgba(8, 20, 45, .58);
+  backdrop-filter: blur(3px);
+}
+
+.delete-confirmation-card {
+  padding: 30px;
+  background: #fff;
+  border: 1px solid #e6eaf0;
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(7, 26, 67, .24);
+  text-align: center;
+}
+
+.delete-confirmation-icon {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 15px;
+  color: #a62c2c;
+  background: #fff0ef;
+  border: 1px solid #f1d2cf;
+  border-radius: 50%;
+}
+
+.delete-confirmation-eyebrow {
+  color: #a62c2c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.delete-confirmation h2 {
+  margin: 7px 0 10px;
+  color: #071a43;
+  font-size: 23px;
+}
+
+.delete-confirmation-subject {
+  margin: 0 auto 12px;
+  padding: 10px 12px;
+  color: #253650;
+  background: #f4f7fa;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.delete-confirmation-description {
+  margin: 0;
+  color: #68758a;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.delete-confirmation-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.delete-confirmation-actions button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+
+.delete-confirmation-cancel {
+  color: #34445c;
+  background: #fff;
+  border-color: #d5dde6 !important;
+}
+
+.delete-confirmation-cancel:hover,
+.delete-confirmation-cancel:focus-visible {
+  background: #f4f7fa;
+}
+
+.delete-confirmation-submit {
+  color: #fff;
+  background: #a62c2c;
+}
+
+.delete-confirmation-submit:hover,
+.delete-confirmation-submit:focus-visible {
+  background: #852121;
+}
+
+.delete-confirmation-actions button:focus-visible {
+  outline: 3px solid rgba(11, 37, 113, .3);
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .delete-confirmation-card {
+    padding: 24px 20px;
+  }
+
+  .delete-confirmation-actions {
+    flex-direction: column-reverse;
+  }
+}

@@ -1,0 +1,16 @@
+<dialog class="document-preview-dialog" data-document-preview-dialog aria-labelledby="document-preview-title">
+  <div class="document-preview-layout">
+    <header class="document-preview-header">
+      <h2 id="document-preview-title" data-preview-title>Vista previa</h2>
+      <button class="document-preview-close" type="button" data-preview-close aria-label="Cerrar vista previa">×</button>
+    </header>
+    <div class="document-preview-toolbar" data-preview-zoom-controls hidden>
+      <button type="button" data-preview-zoom-out aria-label="Alejar">−</button>
+      <span class="document-preview-zoom-value" data-preview-zoom-value>100%</span>
+      <button type="button" data-preview-zoom-in aria-label="Acercar">+</button>
+      <button type="button" data-preview-zoom-reset>Restablecer</button>
+    </div>
+    <div class="document-preview-stage" data-preview-stage aria-live="polite"></div>
+  </div>
+</dialog>
+<script src="/javascripts/document-preview.js?v=4"></script>

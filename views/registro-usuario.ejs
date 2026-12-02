@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261202">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/stylesheets/auth.css">
+</head>
+<body class="auth-page">
+  <div class="auth-shell">
+    <section class="auth-panel auth-panel--wide">
+      <div class="auth-brand">
+        <span class="brand-mark"><img src="/images/police.png" alt="Escudo institucional"></span>
+        <div>
+          <strong>Sistema Institucional</strong>
+          <small>Registro de acceso</small>
+        </div>
+      </div>
+
+      <div class="auth-header">
+        <span class="eyebrow">Nuevo usuario</span>
+        <h1>Crear cuenta</h1>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <% if (success) { %>
+        <div class="alert alert-success"><%= success %></div>
+      <% } %>
+
+      <form class="auth-form" method="post" action="/registro-usuario">
+        <div class="field-row">
+          <label>
+            <span>Nombre</span>
+            <input type="text" name="nombre" placeholder="Ej: Ana López" required>
+          </label>
+
+          <label>
+            <span>Rol</span>
+            <select name="rol">
+              <option value="admin">Administrador</option>
+              <option value="supervisor">Supervisor</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          <span>Correo institucional</span>
+          <input type="email" name="correo" placeholder="usuario@institucion.gov" required>
+        </label>
+
+        <label>
+          <span>Contraseña</span>
+          <input type="password" name="password" placeholder="••••••••" required>
+        </label>
+
+        <button type="submit">Registrar usuario</button>
+      </form>
+
+      <div class="auth-footer">
+        <a href="/login">Ir a iniciar sesión</a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

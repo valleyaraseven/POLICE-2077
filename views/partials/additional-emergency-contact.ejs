@@ -1,0 +1,43 @@
+<div class="additional-course-card" data-emergency-contact-card>
+  <div class="additional-course-heading">
+    <strong>Contacto adicional</strong>
+    <button class="button-cancel" type="button" data-emergency-contact-remove>Quitar</button>
+  </div>
+  <% const phoneParts = String(contacto.telefono || '').split('-'); const active = Boolean(contactoActivo); const fieldStatus = active ? 'required' : 'disabled'; %>
+  <div class="form-grid">
+    <label>Nombres y apellidos
+      <input name="contacto_adicional_nombre[]" value="<%= contacto.nombre || contacto.nombres_apellidos_familiar || '' %>" maxlength="120" data-letters-only data-emergency-contact-field data-emergency-contact-required <%= fieldStatus %>>
+    </label>
+    <div class="span-2" data-emergency-contact-field-container <%= active ? '' : 'inert' %>>
+      <%- include('geography-fields', {
+        prefix: `contacto-adicional-${contacto.selectorId ?? 'nuevo'}`,
+        fieldPrefix: 'contacto_adicional',
+        repeatFields: true,
+        label: 'Ubicación del contacto',
+        estados,
+        selected: {
+          state: contacto.estado || contacto.direccion_estado,
+          municipality: contacto.municipio || contacto.direccion_municipio,
+          parish: contacto.parroquia || contacto.direccion_parroquia
+        }
+      }) %>
+    </div>
+    <label class="span-2">Otra referencia de dirección
+      <textarea name="contacto_adicional_direccion[]" rows="3" maxlength="300" data-emergency-contact-field data-emergency-contact-address <%= active ? '' : 'disabled' %>><%= contacto.direccion || contacto.direccion_descripcion || '' %></textarea>
+    </label>
+    <label>Teléfono
+      <span class="phone-input-group phone-selector" data-operator-selector>
+        <input type="search" data-operator-search value="<%= contacto.operadora || phoneParts[0] || '' %>" placeholder="Escribe o busca" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="contact-operator-options" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="Escribe o busca la operadora del contacto adicional">
+        <div id="contact-operator-options" class="geography-suggestions" role="listbox" hidden></div>
+        <select name="contacto_adicional_operadora[]" data-phone-prefix class="geography-value" tabindex="-1" aria-hidden="true" data-emergency-contact-field data-emergency-contact-required <%= fieldStatus %>>
+          <option value="">Seleccionar operadora</option>
+          <% ['0412', '0422', '0414', '0424', '0416', '0426'].forEach((prefix) => { %><option value="<%= prefix %>" <%= (contacto.operadora || phoneParts[0] || '') === prefix ? 'selected' : '' %>><%= prefix %></option><% }); %>
+        </select>
+        <input name="contacto_adicional_telefono[]" value="<%= contacto.operadora ? contacto.telefono || '' : phoneParts.length > 1 ? phoneParts.slice(1).join('-') : '' %>" data-phone-number data-digits-only maxlength="7" pattern="[0-9]{7}" placeholder="1234567" inputmode="numeric" aria-label="Resto del teléfono del contacto adicional" data-emergency-contact-field data-emergency-contact-required <%= fieldStatus %>>
+      </span>
+    </label>
+    <label>Parentesco
+      <input name="contacto_adicional_parentesco[]" value="<%= contacto.parentesco || '' %>" maxlength="80" data-letters-only data-emergency-contact-field data-emergency-contact-required <%= fieldStatus %>>
+    </label>
+  </div>
+</div>

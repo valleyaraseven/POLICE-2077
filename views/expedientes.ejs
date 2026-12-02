@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261202">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/stylesheets/style.clean.css?v=listado">
+  <link rel="stylesheet" href="/stylesheets/listado.css?v=1">
+  <link rel="stylesheet" href="/stylesheets/document-expiry.css">
+  <link rel="stylesheet" href="/stylesheets/ai-assistant.css?v=2">
+</head>
+<body class="data-page">
+  <header class="data-header">
+    <a href="/dashboard" class="data-brand"><span class="brand-mark"><img src="/images/police.png" alt="Escudo institucional"></span><span><strong>Sistema institucional</strong><small>Expedientes</small></span></a>
+    <a href="/" class="data-back">← Inicio</a>
+  </header>
+  <main class="data-main">
+    <section class="data-heading">
+      <div><span>PANEL DE CONSULTA</span><h1>Expedientes</h1><p>Consulta los oficiales registrados y accede a su información institucional.</p></div>
+      <div class="admin-heading-actions"><button type="button" class="tour-guide-button" data-open-guide aria-label="Guía de expedientes" title="Guía de expedientes"><img src="/images/guide.svg" alt="" aria-hidden="true"></button><a class="primary-action" href="/registrar">+ Nuevo oficial</a></div>
+    </section>
+    <form class="search-panel" method="get">
+      <input name="q" value="<%= search || '' %>" placeholder="Buscar por cédula, nombre o apellido">
+      <button>Buscar</button>
+    </form>
+    <% if (oficiales.length === 0) { %>
+      <div class="empty-state"><strong>No se encontraron expedientes</strong><p>Registra un oficial o prueba otra búsqueda.</p></div>
+    <% } else { %>
+      <div class="officer-table-wrap">
+        <table>
+          <thead><tr><th>Oficial</th><th>Cédula</th><th>Rango</th><th>Estado</th><th>Documentos</th><th></th></tr></thead>
+          <tbody>
+            <% oficiales.forEach((oficial) => { %>
+              <tr>
+                <td><div class="officer-name"><span><%= oficial.nombres.charAt(0) %><%= oficial.apellidos.charAt(0) %></span><div><strong><%= oficial.nombres %> <%= oficial.apellidos %></strong><small><%= oficial.sexo || 'No especificado' %></small></div></div></td>
+                <td><%= oficial.cedula %></td>
+                <td><%= oficial.rango || 'Sin asignar' %></td>
+                <td><span class="status-pill"><%= oficial.estatus_actual || 'Pendiente de completar' %></span></td>
+                <td><% if (oficial.documentos_alerta) { %><span class="status-pill document-expiry-alert"><%= oficial.documentos_alerta %> alerta(s)</span><% } else { %>Al día<% } %></td>
+                <td><a class="row-action" href="/expedientes/<%= oficial.id %>">Ver expediente →</a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+  <script src="/javascripts/product-tour.js?v=1"></script>
+  <%- include('partials/ai-assistant') %>
+</body>
+</html>

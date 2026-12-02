@@ -1,0 +1,43 @@
+.document-expiry-section {
+  margin-top: 24px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #dfe5ec;
+  border-radius: 14px;
+}
+
+.document-expiry-section h2 {
+  margin: 0 0 18px;
+  color: #071a43;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 23px;
+  text-transform: uppercase;
+}
+
+.document-expiry-notice {
+  margin-bottom: 16px;
+  padding: 14px;
+  color: #7b1d1d;
+  background: #fff0ef;
+  border: 1px solid #f2c3c0;
+  border-radius: 8px;
+}
+
+.document-expiry-notice strong,
+.document-expiry-notice span {
+  display: block;
+}
+
+.document-expiry-alert {
+  color: #7b1d1d;
+  background: #fff0ef;
+}
+
+.document-upload-section {
+  margin-top: 24px;
+  padding: 24px;
+}
+
+.document-upload-section > p {
+  color: #68758a;
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261202">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/stylesheets/style.clean.css?v=listado">
+  <link rel="stylesheet" href="/stylesheets/listado.css?v=3">
+  <link rel="stylesheet" href="/stylesheets/document-expiry.css">
+  <link rel="stylesheet" href="/stylesheets/ai-assistant.css?v=2">
+</head>
+<body class="data-page">
+  <header class="data-header">
+    <a href="/dashboard" class="data-brand"><span class="brand-mark"><img src="/images/police.png" alt="Escudo institucional"></span><span><strong>Sistema institucional</strong><small>Oficiales fuera de activo</small></span></a>
+    <a href="/dashboard" class="data-back">← Dashboard</a>
+  </header>
+  <main class="data-main">
+    <section class="data-heading">
+      <div><span>CONSULTA RÁPIDA</span><h1>Oficiales fuera de activo</h1><p>Oficiales en reposo, vacaciones o comisión.</p></div>
+      <div class="admin-heading-actions"><button type="button" class="tour-guide-button" data-open-guide aria-label="Guía de oficiales fuera de activo" title="Guía de oficiales fuera de activo"><img src="/images/guide.svg" alt="" aria-hidden="true"></button><a class="primary-action" href="/expedientes">Ver todos los expedientes</a></div>
+    </section>
+    <form class="search-panel" method="get" role="search">
+      <% if (filtro !== 'todos') { %><input type="hidden" name="estado" value="<%= filtro %>"><% } %>
+      <input type="search" name="q" value="<%= search || '' %>" placeholder="Buscar por cédula, nombre o apellido" aria-label="Buscar oficiales fuera de activo">
+      <button type="submit">Buscar</button>
+    </form>
+
+    <div class="inactive-filter-list" aria-label="Filtrar oficiales por estado">
+      <a href="/expedientes/inactivos?q=<%= encodeURIComponent(search || '') %>" class="inactive-filter <%= filtro === 'todos' ? 'active' : '' %>">Todos <span><%= todos %></span></a>
+      <a href="/expedientes/inactivos?estado=reposo&amp;q=<%= encodeURIComponent(search || '') %>" class="inactive-filter <%= filtro === 'reposo' ? 'active' : '' %>">Reposo <span><%= reposo %></span></a>
+      <a href="/expedientes/inactivos?estado=vacaciones&amp;q=<%= encodeURIComponent(search || '') %>" class="inactive-filter <%= filtro === 'vacaciones' ? 'active' : '' %>">Vacaciones <span><%= vacaciones %></span></a>
+      <a href="/expedientes/inactivos?estado=comisiones&amp;q=<%= encodeURIComponent(search || '') %>" class="inactive-filter <%= filtro === 'comisiones' ? 'active' : '' %>">Comisiones <span><%= comisiones %></span></a>
+    </div>
+
+    <% if (!oficiales.length) { %>
+      <div class="empty-state"><strong><%= search ? 'No se encontraron oficiales' : 'No hay oficiales con este estado' %></strong><p><%= search ? 'Prueba con otra cédula o nombre.' : 'Prueba otro filtro o vuelve al dashboard.' %></p></div>
+    <% } else { %>
+      <div class="officer-table-wrap">
+        <table>
+          <thead><tr><th>Oficial</th><th>Cédula</th><th>Rango</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody>
+            <% oficiales.forEach((oficial) => { %>
+              <tr>
+                <td><div class="officer-name"><span><%= oficial.nombres.charAt(0) %><%= oficial.apellidos.charAt(0) %></span><div><strong><%= oficial.nombres %> <%= oficial.apellidos %></strong><small><%= oficial.sexo || 'No especificado' %></small></div></div></td>
+                <td><%= oficial.cedula %></td>
+                <td><%= oficial.rango || 'Sin asignar' %></td>
+                <td><span class="status-pill"><%= oficial.estatus_actual %></span></td>
+                <td><a class="row-action" href="/expedientes/<%= oficial.id %>">Ver expediente →</a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </main>
+  <script src="/javascripts/product-tour.js?v=1"></script>
+  <%- include('partials/ai-assistant') %>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261202">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/stylesheets/auth.css">
+</head>
+<body class="auth-page">
+  <div class="auth-shell">
+    <section class="auth-panel">
+      <div class="auth-brand">
+        <span class="brand-mark"><img src="/images/police.png" alt="Escudo institucional"></span>
+        <div>
+          <strong>Sistema Institucional</strong>
+          <small>Gestión de oficiales</small>
+        </div>
+      </div>
+
+      <div class="auth-header">
+        <span class="eyebrow">Acceso</span>
+        <h1>Iniciar sesión</h1>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <% if (success) { %>
+        <div class="alert alert-success"><%= success %></div>
+      <% } %>
+
+      <form class="auth-form" method="post" action="/login">
+        <label>
+          <span>Correo electrónico</span>
+          <input type="email" name="correo" placeholder="admin@policia.local" required>
+        </label>
+
+        <label>
+          <span>Contraseña</span>
+          <input type="password" name="password" placeholder="••••••••" required>
+        </label>
+
+        <button type="submit">Entrar al panel</button>
+      </form>
+
+      <div class="auth-footer">
+        <a href="/registro-usuario">Crear usuario</a>
+        <a href="/inicio">Volver a la portada</a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
